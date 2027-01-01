@@ -532,6 +532,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose a model file you already have'**
   String get importBody;
+
+  /// No description provided for @micDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'The microphone is not allowed. Allow it in your phone settings, or type your answer'**
+  String get micDenied;
+
+  /// No description provided for @micDeniedShort.
+  ///
+  /// In en, this message translates to:
+  /// **'The microphone is not allowed. Allow it in your phone settings'**
+  String get micDeniedShort;
+
+  /// No description provided for @getModels.
+  ///
+  /// In en, this message translates to:
+  /// **'Get models'**
+  String get getModels;
+
+  /// No description provided for @voiceMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'To practise speaking, download the English voice model first.'**
+  String get voiceMissing;
+
+  /// No description provided for @shadowingOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'The conversation model is not here yet. Until then, practise by reading sentences aloud.'**
+  String get shadowingOffer;
+
+  /// No description provided for @shadowing.
+  ///
+  /// In en, this message translates to:
+  /// **'Read aloud'**
+  String get shadowing;
+
+  /// No description provided for @shadowingIdle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the mic and read the sentence'**
+  String get shadowingIdle;
+
+  /// No description provided for @shadowingScore.
+  ///
+  /// In en, this message translates to:
+  /// **'{matched} of {total} words matched'**
+  String shadowingScore(String matched, String total);
+
+  /// No description provided for @shadowingPerfect.
+  ///
+  /// In en, this message translates to:
+  /// **'Great! Every word matched'**
+  String get shadowingPerfect;
+
+  /// No description provided for @shadowingMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again: {words}'**
+  String shadowingMissed(String words);
+
+  /// No description provided for @shadowingHeard.
+  ///
+  /// In en, this message translates to:
+  /// **'Heard: {text}'**
+  String shadowingHeard(String text);
+
+  /// No description provided for @next.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get next;
+
+  /// No description provided for @finish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get finish;
 }
 
 class _AppLocalizationsDelegate

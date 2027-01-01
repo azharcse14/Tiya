@@ -50,7 +50,7 @@ class LocalModelManager implements ModelManager {
   String _partName(ModelSpec m) => '${_name(m)}.part';
   File _part(ModelSpec m) => File('${directory.path}/${_partName(m)}');
 
-  /// Where the verified model is once installed.
+  @override
   File fileOf(ModelSpec m) {
     final name = m.url.pathSegments.last;
     final plain = m.gzipped ? name.replaceFirst(RegExp(r'\.gz$'), '') : name;

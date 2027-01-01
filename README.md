@@ -6,6 +6,8 @@ On-device spoken English practice for Bangla speakers. Android (API 30+, arm64) 
 - [DECISIONS.md](DECISIONS.md): verified facts, pinned models, deviations
 
 ```sh
+# Needs Rust; the speech library is built with the app.
+rustup target add aarch64-linux-android aarch64-apple-ios aarch64-apple-ios-sim
 flutter pub get
 flutter analyze
 flutter test

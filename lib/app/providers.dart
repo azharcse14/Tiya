@@ -10,8 +10,27 @@ final modelManagerProvider = Provider<ModelManager>(
   (_) => throw UnimplementedError(),
 );
 
-// Fakes until M3 (speech) and M4 (replies, TTS).
-final speechEngineProvider = Provider<SpeechEngine>((_) => FakeSpeechEngine());
+/// Loads as soon as its models are installed. Until then listening fails.
+final speechEngineProvider = Provider<SpeechEngine>((ref) {
+  final engine = TinyAsrEngine();
+  ref.onDispose(engine.dispose);
+  if (ref.watch(installedProvider(ModelKind.asr)) &&
+      ref.watch(installedProvider(ModelKind.vad))) {
+    final manager = ref.watch(modelManagerProvider);
+    String path(ModelKind kind) =>
+        manager.fileOf(manager.catalog.firstWhere((m) => m.kind == kind)).path;
+    engine
+        .load(
+          modelPath: path(ModelKind.asr),
+          vadPath: path(ModelKind.vad),
+          language: 'en',
+        )
+        .ignore(); // `listen` reports it.
+  }
+  return engine;
+});
+
+// Fakes until M4.
 final replyEngineProvider = Provider<ReplyEngine>((_) => FakeReplyEngine());
 final speechOutputProvider = Provider<SpeechOutput>((_) => FakeSpeechOutput());
 
@@ -22,6 +41,16 @@ final voicesProvider = Provider((_) => const ['US', 'UK', 'India']);
 
 final modelStateProvider = StreamProvider.family<ModelState, String>(
   (ref, id) => ref.watch(modelManagerProvider).watch(id),
+);
+
+/// True when any model of this kind is ready to use.
+final installedProvider = Provider.family<bool, ModelKind>(
+  (ref, kind) => ref
+      .watch(modelManagerProvider)
+      .catalog
+      .where((m) => m.kind == kind)
+      .map((m) => ref.watch(modelStateProvider(m.id)).value)
+      .any((state) => state is Installed),
 );
 
 /// The voice detector is useless alone, so it travels with the English voice

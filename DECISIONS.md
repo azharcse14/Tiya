@@ -17,7 +17,7 @@ Checked on 2027-01-01 against package source, native headers and the Hugging Fac
 
 ### 2. TinyASR plugin (spec §1): rejected, use the fallback
 
-`govindtank/tinyasr_flutter` at `82df8aa`: the license file is Apache-2.0, but the plugin is not usable.
+`govindtank/tinyasr_flutter` at `5641b0c`: the license file is Apache-2.0, but the plugin is not usable.
 
 - The package is named `tinyasr_offline`; the repository, podspec and plugin classes say `tinyasr_flutter`.
 - `pubspec.yaml` declares an Android plugin class, but the repo has no Android plugin class and no `android/build.gradle`.
@@ -26,7 +26,7 @@ Checked on 2027-01-01 against package source, native headers and the Hugging Fac
 
 `vahid75hj/tinyasr_flutter` (the `tinyasr_flutter` on pub.dev) is GPL-3.0 and stays excluded.
 
-**Decision:** own FFI binding over `dkaraush/tinyasr` (Apache-2.0), pinned to `5641b0c8341c8bad7f7685d39091092632e2b9a3`, API version 10. Built in M3.
+**Decision:** own FFI binding over `dkaraush/tinyasr` (Apache-2.0), pinned to `82df8aaa266baacd80f54f80459028dd24e55b31`, API version 10. Built in M3.
 
 Measured, to make sure the fallback works:
 
@@ -146,3 +146,38 @@ The same output had stray punctuation (`«`, `»`, `…`), so strip punctuation 
 ### Open risk: download speed on iOS
 
 Measured on the simulator: the same Hugging Face file came at about 9 MB/s over a plain connection, but at 0.1 to 0.8 MB/s through the iOS background session (over QUIC). GitHub files were fast through the same session. The owner must time a model download on a real iPhone. If it is slow there too, write another `Fetcher` for iOS that downloads in the foreground; nothing else has to change.
+
+## M3: speech engine and shadowing mode
+
+- **Correction:** until M3 this file had the commits of TinyASR and of the rejected plugin swapped. TinyASR is pinned to `82df8aaa266baacd80f54f80459028dd24e55b31`; section 2 above is now right.
+- **Source is copied** to `packages/voice_core/native/tinyasr` (776 KB, Apache-2.0, license included), because the upstream repository is 2 GB. `UPSTREAM.md` there says how to update it.
+- **Build:** `packages/voice_core/hook/build.dart` runs cargo during the normal Flutter build, without network. It needs Rust and these targets: `rustup target add aarch64-linux-android aarch64-apple-ios aarch64-apple-ios-sim`. `flutter test` builds it for the Mac as well (Apple silicon only).
+- Bindings are written by hand, not with ffigen: the app uses eight functions.
+- Recognition runs in its own isolate, on one thread. TinyASR gets a clock, so it does less optional work on a slow phone.
+- **End of a turn** (`TurnTracker`, constants to tune): 1.5 s of silence after a finished sentence, 3 s in the middle of one, 8 s when nothing was said.
+- A call or an unplugged headset pauses the recorder, which ends the turn and keeps what was heard. Hiding the app turns the mic off.
+- `ModelManager` has an extra `fileOf(model)`, because the engine needs the path.
+- Without mic permission, a conversation offers typing. Shadowing shows how to allow it.
+- **Shadowing:** scenes open it while no LLM is installed; without the English voice they lead to setup. `scenes.json` has five complete sentences per scene (`sentences`), because `usefulPhrases` are often open-ended. Words are matched in order, ignoring case, punctuation and contractions. This shows what was recognised; it does not score pronunciation.
+- The recogniser is not told the expected sentence. That would make it hear words that were not said.
+
+### Checked by running
+
+| Check | Android emulator | iOS simulator |
+|---|---|---|
+| Synthetic voice played from a file at normal speed: live text, final words with times | yes | yes |
+| Delay behind real time | about 0.1 s | about 0.1 s |
+| Shadowing marks all words | yes | yes |
+| Real mic turns on, ends after 8 s of silence, goes off when the app is hidden | yes | not tested |
+| Permission denied | yes | not tested |
+| Shadowing opens with Wi-Fi and mobile data off | yes | not tested |
+
+The emulators run at the speed of the Mac, so the delay says nothing about a phone. Nobody has spoken into the real microphone yet. The iPhone build contains the library, but was not run on an iPhone.
+
+### Owner must test on real devices
+
+1. Speak in shadowing mode on both phones, in flight mode: is the text live and correct, with a Bangla accent?
+2. In a debug run, the log line `TinyAsrEngine: X ms of audio, done after Y ms` should have Y close to X. If Y is much larger, set threads with `tinyasr_set_threads`.
+3. Is the turn cut off while you think? Then raise the constants in `TurnTracker`.
+4. A phone call and unplugging headphones while listening.
+5. Whether "um" and "uh" appear in the heard text (needed for M5).

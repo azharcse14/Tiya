@@ -2,6 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:voice_core/voice_core.dart';
+
+import '../../app/providers.dart';
 import '../../l10n/app_localizations.dart';
 import 'scene.dart';
 
@@ -22,6 +25,13 @@ class ScenesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final canListen =
+        ref.watch(installedProvider(ModelKind.asr)) &&
+        ref.watch(installedProvider(ModelKind.vad));
+    final canReply = ref.watch(installedProvider(ModelKind.llm));
+    void open(Scene scene) => canListen || canReply
+        ? context.push('/${canReply ? 'scene' : 'shadowing'}/${scene.id}')
+        : context.push('/setup');
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.scenesTitle),
@@ -45,17 +55,50 @@ class ScenesScreen extends ConsumerWidget {
             error: (_, _) => Center(child: Text(l10n.loadFailed)),
             data: (scenes) => ListView.builder(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-              itemCount: scenes.length,
-              itemBuilder: (_, i) => _SceneCard(scenes[i]),
+              itemCount: scenes.length + 1,
+              itemBuilder: (_, i) => i > 0
+                  ? _SceneCard(scenes[i - 1], onTap: open)
+                  : canListen && canReply
+                  ? const SizedBox.shrink()
+                  : _MissingModel(
+                      canListen ? l10n.shadowingOffer : l10n.voiceMissing,
+                    ),
             ),
           ),
     );
   }
 }
 
+class _MissingModel extends StatelessWidget {
+  const _MissingModel(this.message);
+  final String message;
+
+  @override
+  Widget build(BuildContext context) => Card.filled(
+    margin: const EdgeInsets.only(bottom: 12),
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 8, 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(message),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: TextButton(
+              onPressed: () => context.push('/setup'),
+              child: Text(AppLocalizations.of(context).getModels),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
 class _SceneCard extends StatelessWidget {
-  const _SceneCard(this.scene);
+  const _SceneCard(this.scene, {required this.onTap});
   final Scene scene;
+  final void Function(Scene) onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -77,7 +120,7 @@ class _SceneCard extends StatelessWidget {
         ),
         subtitle: Text('${scene.characterName} · ${l10n.level(scene.level)}'),
         trailing: const Icon(Icons.chevron_right),
-        onTap: () => context.push('/scene/${scene.id}'),
+        onTap: () => onTap(scene),
       ),
     );
   }

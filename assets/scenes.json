@@ -12,6 +12,13 @@
       "I have experience in...",
       "I was responsible for...",
       "One project I am proud of is..."
+    ],
+    "sentences": [
+      "I have five years of experience in customer support.",
+      "I was responsible for a small team.",
+      "I am proud of my last project.",
+      "I work well under pressure.",
+      "Could you tell me more about the role?"
     ]
   },
   {
@@ -26,6 +33,13 @@
     "usefulPhrases": [
       "I would like to have...",
       "What do you recommend?",
+      "Could we get the bill, please?"
+    ],
+    "sentences": [
+      "I would like to have the grilled chicken, please.",
+      "What do you recommend?",
+      "I am allergic to nuts.",
+      "Could I have a glass of water?",
       "Could we get the bill, please?"
     ]
   },
@@ -42,6 +56,13 @@
       "The purpose of my visit is...",
       "I plan to stay for...",
       "My trip is paid for by..."
+    ],
+    "sentences": [
+      "The purpose of my visit is tourism.",
+      "I plan to stay for two weeks.",
+      "I have a return ticket.",
+      "My trip is paid for by my company.",
+      "I will stay with my cousin in London."
     ]
   },
   {
@@ -57,6 +78,13 @@
       "I have had a headache since...",
       "It hurts when I...",
       "How often should I take this?"
+    ],
+    "sentences": [
+      "I have had a headache since yesterday.",
+      "It hurts when I bend my knee.",
+      "I do not have any allergies.",
+      "How often should I take this medicine?",
+      "Do I need to come back next week?"
     ]
   },
   {
@@ -72,6 +100,13 @@
       "I am flying to...",
       "I would like a window seat.",
       "Which gate do I go to?"
+    ],
+    "sentences": [
+      "I am flying to Singapore this evening.",
+      "I would like a window seat, please.",
+      "I have one bag to check in.",
+      "Which gate do I go to?",
+      "Is the flight on time?"
     ]
   },
   {
@@ -87,6 +122,13 @@
       "I am looking for...",
       "Do you have this in a smaller size?",
       "How much is this?"
+    ],
+    "sentences": [
+      "I am looking for a blue shirt.",
+      "Do you have this in a smaller size?",
+      "Where can I try this on?",
+      "How much is this jacket?",
+      "Can I return it if it does not fit?"
     ]
   },
   {
@@ -102,6 +144,13 @@
       "I am calling to update you on...",
       "We are on track to...",
       "Could we schedule a meeting for..."
+    ],
+    "sentences": [
+      "I am calling to update you on the project.",
+      "We are on track to finish this month.",
+      "There is one problem we need to discuss.",
+      "Could we schedule a meeting for Monday?",
+      "I will send you an email after this call."
     ]
   },
   {
@@ -117,6 +166,13 @@
       "It is going well, thanks.",
       "In my free time, I like to...",
       "What about you?"
+    ],
+    "sentences": [
+      "It is going well, thanks.",
+      "In my free time, I like to read books.",
+      "The weather is beautiful today.",
+      "Did you have a good weekend?",
+      "It was nice talking to you."
     ]
   }
 ]

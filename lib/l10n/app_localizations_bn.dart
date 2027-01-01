@@ -245,4 +245,53 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get importBody => 'আপনার কাছে থাকা মডেল ফাইল বেছে নিন';
+
+  @override
+  String get micDenied =>
+      'মাইক ব্যবহারের অনুমতি নেই। ফোনের সেটিংস থেকে অনুমতি দিন, অথবা লিখে উত্তর দিন';
+
+  @override
+  String get micDeniedShort =>
+      'মাইক ব্যবহারের অনুমতি নেই। ফোনের সেটিংস থেকে অনুমতি দিন';
+
+  @override
+  String get getModels => 'মডেল নামান';
+
+  @override
+  String get voiceMissing =>
+      'কথা বলার চর্চা করতে আগে English voice মডেলটি নামান।';
+
+  @override
+  String get shadowingOffer =>
+      'কথোপকথনের মডেল এখনো নেই। ততক্ষণ বাক্য পড়ে বলার চর্চা করুন।';
+
+  @override
+  String get shadowing => 'পড়ে বলুন';
+
+  @override
+  String get shadowingIdle => 'মাইকে চাপ দিয়ে বাক্যটি পড়ুন';
+
+  @override
+  String shadowingScore(String matched, String total) {
+    return '$totalটির মধ্যে $matchedটি শব্দ মিলেছে';
+  }
+
+  @override
+  String get shadowingPerfect => 'দারুণ! সব শব্দ মিলেছে';
+
+  @override
+  String shadowingMissed(String words) {
+    return 'আবার বলুন: $words';
+  }
+
+  @override
+  String shadowingHeard(String text) {
+    return 'শোনা গেছে: $text';
+  }
+
+  @override
+  String get next => 'পরেরটি';
+
+  @override
+  String get finish => 'শেষ';
 }

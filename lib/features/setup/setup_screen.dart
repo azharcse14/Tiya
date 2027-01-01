@@ -23,11 +23,9 @@ class SetupScreen extends ConsumerWidget {
     final shown = catalog.where((m) => m.kind != ModelKind.vad);
     final needed = [...shown.where((m) => m.kind == ModelKind.asr), ?best];
     final others = shown.where((m) => !needed.contains(m));
-    bool installed(ModelKind kind) => catalog
-        .where((m) => m.kind == kind)
-        .map((m) => ref.watch(modelStateProvider(m.id)).value)
-        .any((state) => state is Installed);
-    final ready = ModelKind.values.map(installed).every((done) => done);
+    final ready = ModelKind.values
+        .map((kind) => ref.watch(installedProvider(kind)))
+        .every((done) => done);
 
     return Scaffold(
       body: SafeArea(

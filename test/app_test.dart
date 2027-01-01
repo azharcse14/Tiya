@@ -13,7 +13,7 @@ class _BrokenReply extends FakeReplyEngine {
 }
 
 final _fakes = [
-  modelManagerProvider.overrideWith((_) => FakeModelManager()),
+  speechEngineProvider.overrideWith((_) => FakeSpeechEngine()),
   deviceInfoProvider.overrideWith(
     (_) async => (ramGB: 6, freeBytes: 42000000000),
   ),
@@ -26,11 +26,21 @@ void main() {
   // A cached asset future belongs to the previous test's fake clock.
   setUp(rootBundle.clear);
 
-  Future<void> openApp(WidgetTester tester, {ReplyEngine? reply}) async {
+  Future<void> openApp(
+    WidgetTester tester, {
+    ReplyEngine? reply,
+    SpeechEngine? speech,
+    Set<String> installed = const {'asr-en', 'vad', 'llm-light'},
+  }) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          ..._fakes,
+          ..._fakes.skip(speech == null ? 0 : 1),
+          if (speech != null) speechEngineProvider.overrideWithValue(speech),
+          startsSetUpProvider.overrideWithValue(true),
+          modelManagerProvider.overrideWith(
+            (_) => FakeModelManager(installed: installed),
+          ),
           if (reply != null) replyEngineProvider.overrideWithValue(reply),
         ],
         child: const TiyaApp(),
@@ -38,7 +48,6 @@ void main() {
     );
     // The parrot never settles, so time is pumped by hand.
     await tester.pump(const Duration(seconds: 1));
-    await tester.tap(find.text('এখন নয়'));
     await tester.pumpAndSettle();
   }
 
@@ -105,9 +114,55 @@ void main() {
     expect(find.text('একটি দৃশ্য বেছে নিন'), findsOneWidget);
   });
 
+  testWidgets('without the mic the user can type', (tester) async {
+    await openApp(tester, speech: FakeSpeechEngine(denied: true));
+    await openScene(tester);
+    await waitFor(tester, find.text(_idle));
+    await tester.tap(find.byTooltip(_mic));
+    await waitFor(tester, find.textContaining('অনুমতি নেই'));
+    await tester.enterText(find.byType(TextField), 'Hello there');
+    await tester.tap(find.byTooltip('পাঠান'));
+    await waitFor(tester, find.text('Hello there'));
+    await waitFor(tester, find.text(_idle));
+  });
+
+  testWidgets('without an LLM, scenes open shadowing mode', (tester) async {
+    await openApp(
+      tester,
+      installed: {'asr-en', 'vad'},
+      speech: FakeSpeechEngine(
+        lines: ['I have five years experience in customer support'],
+      ),
+    );
+    expect(find.textContaining('বাক্য পড়ে বলার চর্চা'), findsOneWidget);
+    await openScene(tester);
+    await tester.tap(find.byTooltip(_mic));
+    await waitFor(tester, find.textContaining('৯টির মধ্যে ৮টি'));
+    expect(find.textContaining('আবার বলুন: of'), findsOneWidget);
+    for (var i = 0; i < 4; i++) {
+      await tester.tap(find.text('পরেরটি'));
+      await tester.pump();
+    }
+    await tester.tap(find.text('শেষ'));
+    await tester.pumpAndSettle();
+    expect(find.text('একটি দৃশ্য বেছে নিন'), findsOneWidget);
+  });
+
+  testWidgets('without any model, scenes lead to setup', (tester) async {
+    await openApp(tester, installed: {});
+    await openScene(tester);
+    expect(find.text('এখন নয়'), findsOneWidget);
+  });
+
   testWidgets('a model downloads after the user agrees', (tester) async {
     await tester.pumpWidget(
-      ProviderScope(overrides: _fakes, child: const TiyaApp()),
+      ProviderScope(
+        overrides: [
+          ..._fakes,
+          modelManagerProvider.overrideWith((_) => FakeModelManager()),
+        ],
+        child: const TiyaApp(),
+      ),
     );
     await tester.pump(const Duration(seconds: 1));
     await tester.tap(find.text('ডাউনলোড').first);

@@ -205,6 +205,7 @@ class _ConversationState extends ConsumerState<_Conversation> {
   Widget _status(AppLocalizations l10n) {
     final label = switch (_session.state) {
       VoiceSessionState.idle when _session.finished => l10n.sceneFinished,
+      VoiceSessionState.idle when _session.micDenied => l10n.micDenied,
       VoiceSessionState.idle when _session.heardNothing => l10n.heardNothing,
       VoiceSessionState.idle => l10n.stateIdle,
       VoiceSessionState.listening => l10n.stateListening,
@@ -234,12 +235,12 @@ class _ConversationState extends ConsumerState<_Conversation> {
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       child: Column(
         children: [
-          if (_typing)
+          if (_typing || _session.micDenied)
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: TextField(
                 controller: _input,
-                autofocus: true,
+                autofocus: _typing,
                 textInputAction: TextInputAction.send,
                 onSubmitted: busy ? null : (_) => _send(),
                 decoration: InputDecoration(

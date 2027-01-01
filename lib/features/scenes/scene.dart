@@ -13,7 +13,8 @@ class Scene {
       goal = json['goal'] as String,
       opening = json['opening'] as String,
       maxTurns = json['maxTurns'] as int,
-      usefulPhrases = (json['usefulPhrases'] as List).cast<String>();
+      usefulPhrases = (json['usefulPhrases'] as List).cast<String>(),
+      sentences = (json['sentences'] as List).cast<String>();
 
   final String id;
   final String titleBn;
@@ -24,6 +25,9 @@ class Scene {
   final String opening;
   final int maxTurns;
   final List<String> usefulPhrases;
+
+  /// Complete sentences to read aloud in shadowing mode.
+  final List<String> sentences;
 
   String title(String languageCode) => languageCode == 'bn' ? titleBn : titleEn;
 

@@ -246,4 +246,53 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importBody => 'Choose a model file you already have';
+
+  @override
+  String get micDenied =>
+      'The microphone is not allowed. Allow it in your phone settings, or type your answer';
+
+  @override
+  String get micDeniedShort =>
+      'The microphone is not allowed. Allow it in your phone settings';
+
+  @override
+  String get getModels => 'Get models';
+
+  @override
+  String get voiceMissing =>
+      'To practise speaking, download the English voice model first.';
+
+  @override
+  String get shadowingOffer =>
+      'The conversation model is not here yet. Until then, practise by reading sentences aloud.';
+
+  @override
+  String get shadowing => 'Read aloud';
+
+  @override
+  String get shadowingIdle => 'Tap the mic and read the sentence';
+
+  @override
+  String shadowingScore(String matched, String total) {
+    return '$matched of $total words matched';
+  }
+
+  @override
+  String get shadowingPerfect => 'Great! Every word matched';
+
+  @override
+  String shadowingMissed(String words) {
+    return 'Try again: $words';
+  }
+
+  @override
+  String shadowingHeard(String text) {
+    return 'Heard: $text';
+  }
+
+  @override
+  String get next => 'Next';
+
+  @override
+  String get finish => 'Finish';
 }

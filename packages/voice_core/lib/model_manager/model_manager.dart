@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 enum ModelKind { asr, vad, llm }
 
@@ -105,6 +106,9 @@ abstract interface class ModelManager {
   Future<void> download(String id, {bool wifiOnly = true});
   Future<void> cancel(String id);
   Future<void> delete(String id);
+
+  /// Where the verified model is once installed.
+  File fileOf(ModelSpec model);
 
   /// Checks the file like a download. Takes it over: the file at [path] is
   /// moved, so pass a copy.

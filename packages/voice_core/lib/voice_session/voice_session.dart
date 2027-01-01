@@ -52,6 +52,10 @@ class VoiceSession extends ChangeNotifier {
   bool get heardNothing => _heardNothing;
   bool _heardNothing = false;
 
+  /// The last listen failed because the mic is not allowed.
+  bool get micDenied => _micDenied;
+  bool _micDenied = false;
+
   /// The character has said goodbye; no more input is taken.
   bool get finished => _finished;
   bool _finished = false;
@@ -112,10 +116,15 @@ class VoiceSession extends ChangeNotifier {
   Future<void> _listen(int run) async {
     _partial = '';
     _heardNothing = false;
+    _micDenied = false;
     _set(VoiceSessionState.listening);
     final words = <WordTiming>[];
     final text = <String>[];
-    await for (final event in speech.listen()) {
+    final events = speech.listen().handleError(
+      (Object _) => _micDenied = run == _run,
+      test: (e) => e is MicDenied,
+    );
+    await for (final event in events) {
       if (run != _run) return;
       switch (event) {
         case SpeechPartial():
@@ -130,7 +139,7 @@ class VoiceSession extends ChangeNotifier {
     if (run != _run) return;
     _partial = '';
     if (text.isEmpty) {
-      _heardNothing = true;
+      _heardNothing = !_micDenied;
       return;
     }
     await _answer(run, ChatTurn(Speaker.user, text.join(' '), words));
@@ -138,6 +147,7 @@ class VoiceSession extends ChangeNotifier {
 
   Future<void> _answer(int run, ChatTurn turn) async {
     _heardNothing = false;
+    _micDenied = false;
     _turns.add(turn);
     _set(VoiceSessionState.thinking);
 

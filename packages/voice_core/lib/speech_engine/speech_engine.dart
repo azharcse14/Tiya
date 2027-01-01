@@ -27,11 +27,16 @@ abstract interface class SpeechEngine {
   });
 
   /// Turns the mic on. The stream closes when the speaker has finished or
-  /// after [stop].
+  /// after [stop]. Without permission its only event is the error [MicDenied].
   Stream<SpeechEvent> listen();
 
   /// Turns the mic off. [listen] emits what was heard as a last [SpeechFinal],
   /// then closes. Does nothing when not listening.
   Future<void> stop();
   Future<void> dispose();
+}
+
+/// The user has not allowed the microphone.
+class MicDenied implements Exception {
+  const MicDenied();
 }

@@ -3,6 +3,7 @@
 library;
 
 import 'dart:async';
+import 'dart:io';
 
 import '../voice_core.dart';
 
@@ -15,7 +16,10 @@ class FakeSpeechEngine implements SpeechEngine {
       'I like to learn new things every day',
     ],
     this.wordGap = const Duration(milliseconds: 250),
+    this.denied = false,
   });
+
+  final bool denied;
 
   final List<String> lines;
   final Duration wordGap;
@@ -31,6 +35,7 @@ class FakeSpeechEngine implements SpeechEngine {
 
   @override
   Stream<SpeechEvent> listen() {
+    if (denied) return Stream.error(const MicDenied());
     final words = lines[_next++ % lines.length].split(' ');
     final out = StreamController<SpeechEvent>();
     var heard = 0;
@@ -133,7 +138,14 @@ class FakeSpeechOutput implements SpeechOutput {
 }
 
 class FakeModelManager implements ModelManager {
-  FakeModelManager({this.tick = const Duration(milliseconds: 150)});
+  FakeModelManager({
+    this.tick = const Duration(milliseconds: 150),
+    Set<String> installed = const {},
+  }) {
+    for (final id in installed) {
+      _states[id] = const Installed();
+    }
+  }
 
   final Duration tick;
   final _states = <String, ModelState>{};
@@ -200,6 +212,9 @@ class FakeModelManager implements ModelManager {
       _set(id, const Installed());
     });
   }
+
+  @override
+  File fileOf(ModelSpec model) => File(model.id);
 
   @override
   Future<void> cancel(String id) => delete(id);

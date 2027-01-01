@@ -6,6 +6,7 @@ import '../features/progress/progress_screen.dart';
 import '../features/scenes/scenes_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/setup/setup_screen.dart';
+import '../features/shadowing/shadowing_screen.dart';
 
 GoRouter createRouter({required String initialLocation}) => GoRouter(
   initialLocation: initialLocation,
@@ -19,6 +20,10 @@ GoRouter createRouter({required String initialLocation}) => GoRouter(
           path: 'scene/:id',
           builder: (_, s) =>
               ConversationScreen(sceneId: s.pathParameters['id']!),
+        ),
+        GoRoute(
+          path: 'shadowing/:id',
+          builder: (_, s) => ShadowingScreen(sceneId: s.pathParameters['id']!),
         ),
         GoRoute(
           path: 'feedback/:id',

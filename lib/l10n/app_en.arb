@@ -128,5 +128,42 @@
   "failHash": "The file is damaged or is not the right one",
   "failStorage": "Could not save the file",
   "importUnknown": "This file does not match any Tiya model",
-  "importBody": "Choose a model file you already have"
+  "importBody": "Choose a model file you already have",
+  "micDenied": "The microphone is not allowed. Allow it in your phone settings, or type your answer",
+  "micDeniedShort": "The microphone is not allowed. Allow it in your phone settings",
+  "getModels": "Get models",
+  "voiceMissing": "To practise speaking, download the English voice model first.",
+  "shadowingOffer": "The conversation model is not here yet. Until then, practise by reading sentences aloud.",
+  "shadowing": "Read aloud",
+  "shadowingIdle": "Tap the mic and read the sentence",
+  "shadowingScore": "{matched} of {total} words matched",
+  "shadowingPerfect": "Great! Every word matched",
+  "shadowingMissed": "Try again: {words}",
+  "shadowingHeard": "Heard: {text}",
+  "next": "Next",
+  "finish": "Finish",
+  "@shadowingScore": {
+    "placeholders": {
+      "matched": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "@shadowingMissed": {
+    "placeholders": {
+      "words": {
+        "type": "String"
+      }
+    }
+  },
+  "@shadowingHeard": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  }
 }
