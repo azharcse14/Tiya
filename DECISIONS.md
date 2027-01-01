@@ -1,5 +1,7 @@
 # Decisions
 
+What is left to do, and what the owner must test on real phones, is in [TODO.md](TODO.md).
+
 Checked on 2027-01-01 against package source, native headers and the Hugging Face API. "Measured" means it was run here; everything else was read from source or docs.
 
 ## VERIFY results
@@ -65,7 +67,7 @@ None of these needs a login (`gated: false`, anonymous requests return 200). All
 
 - **asr-en:** four packs contain English. TinyASR's own `models.json` assigns `en` to `en-ru-uk`, so that one is used. It unpacks to 38257705 bytes. ASR and VAD downloads were hash-checked here.
 - **llm-best:** pinned to the commit in the `flutter_edge_ai_litertlm` 1.25.2 catalog. The repo's `main` now has a different 2481831936-byte file that the package does not list.
-- **llm-light RAM risk:** the model card reports about 2.7 GB peak memory on CPU for this file, so the 4 GB minimum may be too low. `Qwen3-0.6B_dynamic_wi4b32_afp32.litertlm` is a 343 MB alternative. Decide in M4 on a real 4 GB phone.
+- **llm-light RAM risk:** the model card reports about 2.7 GB peak memory on CPU for this file, so the 4 GB minimum may be too low. The 345 MB INT4 build was tried in M4 and rejected for its answers. A real 4 GB phone has not been tried.
 
 ### 5. Package installer (spec §4, download behaviour)
 
@@ -88,15 +90,6 @@ Hugging Face answers a range request with 206 (measured), so resume is possible.
 4. The previous contents of this repository (an animated-path demo and its web and desktop folders) were removed. They remain in git history.
 5. `assets/models.json`, `tools/gen_manifest.dart` and `assets/scenes.json` are not in M0. They arrive with the milestones that read them (M1 and M2).
 
-## Owner must test on real devices
-
-M0 acceptance is builds only. Coming up:
-
-- Before the first iPhone install: check that Xcode can sign with the `increased-memory-limit` entitlement (see M2).
-- M2: kill the app during a large download, then reopen it. Switch from Wi-Fi to mobile data.
-- M3: recognition of Bangla-accented English, and whether filler words survive (see below).
-- M4: memory use per model, reply speed, and no echo loop on speaker and headphones.
-
 ## Open risk: filler count (spec §6.3)
 
 Measured with one synthetic clip: of "Um, I worked, uh, in a bank, you know, and, um, it was like, uh, very good", both "um" were dropped and both "uh" came back as "ah". The filler count will therefore be too low. M5 should count "ah" as "uh" and present the number as approximate, after a check with real voices.
@@ -112,10 +105,9 @@ The same output had stray punctuation (`«`, `»`, `…`), so strip punctuation 
 
 ## M1: full UI on fake engines
 
-- `lib/app/providers.dart` is the only place that picks the engines. Today they are all fakes from `voice_core/fakes/fakes.dart`.
-- Sample data, not real results: device memory and free space, the list of voices, feedback numbers and corrections, streak and the WPM chart.
-- Settings and the phrasebook are kept in memory until the database arrives in M5. Voice and speed have no effect until M4.
-- Model import is shown as "coming soon" until M2. Shadowing mode comes in M3.
+- `lib/app/providers.dart` is the only place that picks the engines. In M1 they were all fakes from `voice_core/fakes/fakes.dart`; since M4 only the tests use those.
+- Sample data, not real results, until M5: feedback numbers and corrections, streak and the WPM chart.
+- Settings and the phrasebook are kept in memory until the database arrives in M5.
 - Scenes have an extra `titleEn` field, because English is the second UI language.
 - The UI starts in Bangla whatever the phone's language is. The user can change it in Settings.
 - The sentence splitter, reasoning and markdown removal, and the conversation state machine are real code, tested, and stay when the fakes go.
@@ -130,7 +122,7 @@ The same output had stray punctuation (`«`, `»`, `…`), so strip punctuation 
 - The voice detector is hidden and travels with the English voice. Setup opens at start until speech and one LLM are installed.
 - `Failed` carries a `ModelFailure` value instead of text, so that the UI can translate it.
 - `tools/gen_manifest.dart` writes `assets/models.json`. Every model is pinned to a commit. `mirrorUrl` is supported, but there are no mirrors yet.
-- Registering LLM files with the LLM package (`fromFile`) comes with the engine in M4.
+- Registering LLM files with the LLM package (`fromFile`) came with the engine in M4.
 - **Entitlement removed:** `extended-virtual-addressing` needs a paid Apple account, so an iPhone build with a free team would fail to sign. Apple's table does not list `increased-memory-limit`. If Xcode refuses it, remove it from `Runner.entitlements` too; Gemma 4 may then not fit in memory.
 
 ### Checked by running
@@ -174,14 +166,6 @@ Measured on the simulator: the same Hugging Face file came at about 9 MB/s over 
 
 The emulators run at the speed of the Mac, so the delay says nothing about a phone. Nobody has spoken into the real microphone yet. The iPhone build contains the library, but was not run on an iPhone.
 
-### Owner must test on real devices
-
-1. Speak in shadowing mode on both phones, in flight mode: is the text live and correct, with a Bangla accent?
-2. In a debug run, the log line `TinyAsrEngine: X ms of audio, done after Y ms` should have Y close to X. If Y is much larger, set threads with `tinyasr_set_threads`.
-3. Is the turn cut off while you think? Then raise the constants in `TurnTracker`.
-4. A phone call and unplugging headphones while listening.
-5. Whether "um" and "uh" appear in the heard text (needed for M5).
-
 ## M4: replies and voice
 
 - **Model file for `llm-light`:** the original 614 MB file stays. `flutter_edge_ai_litertlm` 1.25.2 withholds it in its catalog and offers a 345 MB INT4 build instead. Both were compared here with the same prompts: the INT4 build often copied the user or wrote instructions instead of answers. The original ran on the Android emulator and the iOS simulator.
@@ -210,11 +194,3 @@ The emulators run at the speed of the Mac, so the delay says nothing about a pho
 | App without fakes: download, network off, typed conversation | yes | not tested |
 
 The last prompt change and the dropping of copies were run only on Android afterwards. Times on a Mac say little about a phone. Qwen2.5 1.5B and Gemma 4 E2B have not been run.
-
-### Owner must test on real devices
-
-1. A complete scene by voice, on speaker and on headphones: does Tiya ever answer her own voice?
-2. Time from the end of speaking to the first word, above all for the first reply.
-3. Whether a 4 GB phone survives Qwen3 0.6B (2 GB in use here). If the app is closed by the system, raise `minRamGB` to 6.
-4. Qwen2.5 1.5B on a 6 GB phone and Gemma 4 on an 8 GB phone. Both should talk much better than the 0.6B model.
-5. On an iPhone: the silent switch, and the volume of the voice after the mic was used.

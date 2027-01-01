@@ -4,6 +4,7 @@ On-device spoken English practice for Bangla speakers. Android (API 30+, arm64) 
 
 - [SPEC.md](SPEC.md): what is being built, milestone by milestone
 - [DECISIONS.md](DECISIONS.md): verified facts, pinned models, deviations
+- [TODO.md](TODO.md): what is left, and what to test on real phones
 
 ```sh
 # Needs Rust; the speech library is built with the app.
