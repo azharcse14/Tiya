@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:audio_session/audio_session.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
 import 'speech_output.dart';
@@ -16,16 +17,58 @@ class SystemSpeechOutput implements SpeechOutput {
       ..setCompletionHandler(_finish)
       ..setCancelHandler(_finish)
       ..setErrorHandler((_) => _finish());
+    _audio = _openAudio();
   }
 
   final SpeechStyle Function() _style;
   final _tts = FlutterTts();
   Completer<void>? _speaking;
+  late final Future<AudioSession> _audio;
+  final _interruptions = StreamController<void>.broadcast(sync: true);
+
+  @override
+  Stream<void> get interruptions => _interruptions.stream;
+
+  Future<AudioSession> _openAudio() async {
+    final audio = await AudioSession.instance;
+    audio.becomingNoisyEventStream.listen((_) => _interrupt());
+    audio.interruptionEventStream.listen((event) {
+      // A notification only lowers the volume for a moment.
+      if (event.begin && event.type != AudioInterruptionType.duck) {
+        _interrupt();
+      }
+    });
+    return audio;
+  }
+
+  void _interrupt() {
+    if (_speaking == null) return;
+    _interruptions.add(null);
+    unawaited(stop());
+  }
+
+  /// Android reports calls and unplugged headphones only to the holder of the
+  /// audio focus. False during a call. On iOS the voice does this itself.
+  Future<bool> _focus(bool active) async =>
+      !Platform.isAndroid ||
+      await (await _audio).setActive(
+        active,
+        fallbackConfiguration: const AudioSessionConfiguration(
+          androidAudioAttributes: AndroidAudioAttributes(
+            contentType: AndroidAudioContentType.speech,
+            usage: AndroidAudioUsage.media,
+          ),
+          androidAudioFocusGainType:
+              AndroidAudioFocusGainType.gainTransientMayDuck,
+        ),
+      );
 
   void _finish() {
     final speaking = _speaking;
     _speaking = null;
-    if (speaking != null && !speaking.isCompleted) speaking.complete();
+    if (speaking == null) return;
+    unawaited(_focus(false));
+    if (!speaking.isCompleted) speaking.complete();
   }
 
   /// Which of [languages] the phone can speak.
@@ -51,7 +94,9 @@ class SystemSpeechOutput implements SpeechOutput {
     final ready = await _tts.setLanguage(style.language) == 1;
     await _tts.setSpeechRate(style.speed / 2); // 0.5 is normal speed.
     if (speaking.isCompleted) return;
-    if (!ready || await _tts.speak(sentence, focus: true) != 1) {
+    if (!await _focus(true)) return _interrupt();
+    if (speaking.isCompleted) return;
+    if (!ready || await _tts.speak(sentence) != 1) {
       return _finish();
     }
     // A voice engine that never answers must not block the conversation.

@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' show DatabaseConnection;
 import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tiya/app/app.dart';
@@ -53,6 +54,21 @@ final _fakes = [
   ),
 ];
 
+/// The whole app on fakes, set up.
+List<Override> overrides({
+  ReplyEngine? reply,
+  SpeechEngine? speech,
+  Set<String> installed = const {'asr-en', 'vad', 'llm-light'},
+}) => [
+  ..._fakes,
+  speechEngineProvider.overrideWithValue(speech ?? FakeSpeechEngine()),
+  startsSetUpProvider.overrideWithValue(true),
+  modelManagerProvider.overrideWith(
+    (_) => FakeModelManager(installed: installed),
+  ),
+  replyEngineProvider.overrideWithValue(reply ?? FakeReplyEngine()),
+];
+
 const _mic = 'কথা বলা শুরু করুন';
 const _idle = 'মাইকে চাপ দিয়ে কথা বলুন';
 
@@ -68,15 +84,11 @@ void main() {
   }) async {
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [
-          ..._fakes,
-          speechEngineProvider.overrideWithValue(speech ?? FakeSpeechEngine()),
-          startsSetUpProvider.overrideWithValue(true),
-          modelManagerProvider.overrideWith(
-            (_) => FakeModelManager(installed: installed),
-          ),
-          replyEngineProvider.overrideWithValue(reply ?? FakeReplyEngine()),
-        ],
+        overrides: overrides(
+          reply: reply,
+          speech: speech,
+          installed: installed,
+        ),
         child: const TiyaApp(),
       ),
     );

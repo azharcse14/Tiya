@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:voice_core/voice_core.dart';
 
 import '../../app/database.dart';
+import '../../app/english.dart';
 import '../../app/providers.dart';
 import '../../l10n/app_localizations.dart';
 import '../feedback/metrics.dart';
@@ -132,9 +133,13 @@ class _ConversationState extends ConsumerState<_Conversation> {
               for (final phrase in widget.scene.usefulPhrases)
                 Padding(
                   padding: const EdgeInsets.only(top: 12),
-                  child: Text(
-                    phrase,
-                    style: Theme.of(context).textTheme.bodyLarge,
+                  child: Semantics(
+                    attributedLabel: englishLabel(phrase),
+                    excludeSemantics: true,
+                    child: Text(
+                      phrase,
+                      style: Theme.of(context).textTheme.bodyLarge,
+                    ),
                   ),
                 ),
             ],
@@ -216,7 +221,10 @@ class _ConversationState extends ConsumerState<_Conversation> {
           child: FractionallySizedBox(
             widthFactor: 0.85,
             child: Semantics(
-              label: '${mine ? l10n.you : widget.scene.characterName}: $text',
+              attributedLabel: englishLabel(
+                text,
+                prefix: '${mine ? l10n.you : widget.scene.characterName}: ',
+              ),
               excludeSemantics: true,
               child: Container(
                 margin: const EdgeInsets.only(bottom: 8),

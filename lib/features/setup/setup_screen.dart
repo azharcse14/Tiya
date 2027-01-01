@@ -45,6 +45,7 @@ class SetupScreen extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Semantics(
+                          container: true,
                           header: true,
                           child: Text(
                             l10n.setupTitle,

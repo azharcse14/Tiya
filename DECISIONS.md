@@ -175,7 +175,7 @@ The emulators run at the speed of the Mac, so the delay says nothing about a pho
 - A model that cannot start shows a message that suggests a smaller one.
 - **Voice:** the phone's own voices through `flutter_tts`. Settings lists only accents that the phone has. Without an English voice, captions are always on.
 - **No echo loop:** the mic is only on in the listening state, and `SpeechOutput.stop` returns after the sound has stopped. The test checks that the mic is never on while a sentence is spoken.
-- `audio_session` is not used yet. `record` and `flutter_tts` set the iOS category themselves. Calls and unplugged headphones while Tiya speaks come in M6.
+- `record` and `flutter_tts` set the iOS category themselves. `audio_session` came in M6.
 
 ### Checked by running
 
@@ -225,3 +225,22 @@ The last prompt change and the dropping of copies were run only on Android after
 | App without fakes: settings are still there after a restart | yes | not tested |
 
 The recordings contain no mistakes, so these runs produced no correction cards. Those were seen only in widget tests, with a fake model.
+
+## M6: accessibility, errors, release
+
+- **Calls and headphones while Tiya speaks:** `flutter_tts` takes the Android audio focus but ignores its loss, so she would have talked through a call. Now the app holds the focus through `audio_session`. A lost focus or unplugged headphones end the whole turn, so the next sentence does not follow. She does not go on by herself afterwards. A notification sound does not stop her.
+- **Cloud backup:** conversations stay in the phone's own backup (owner's decision), so that progress survives a new phone.
+- **Screen readers:** English text is marked as English. Download and cancel buttons name their model. `test/accessibility_test.dart` checks labels, tap sizes and contrast on the main screens in light and dark, and that nothing moves with reduced motion.
+- **App icon:** drawn from the parrot in the app by `tools/app_icon.dart`.
+- **Signing:** `android/key.properties` if it exists, otherwise the debug key. No key was created, because only the owner should have it.
+
+### Checked by running
+
+| Check | Result |
+|---|---|
+| Android release build | 52 MB APK, runs on the emulator |
+| iOS release build | 58 MB, unsigned, not run: a simulator cannot run it |
+| Release app on Android: download both models, turn the network off, typed scene, corrections, phrasebook | yes |
+| Conversation text in the log of that release app | none found; the log was searched for parts of the sentences of both sides |
+| Incoming call while Tiya speaks, Android | she stops at once and stays silent after the call |
+| Unplugged headphones, calls on iOS, TalkBack and VoiceOver | not tested |

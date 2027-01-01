@@ -73,11 +73,17 @@ class ModelTile extends ConsumerWidget {
         null => null,
         NotInstalled() || Failed() => FilledButton.tonal(
           onPressed: () => _confirm(context, ref, missing),
-          child: Text(l10n.download),
+          child: Text(
+            l10n.download,
+            semanticsLabel: '${l10n.download}: ${model.title}',
+          ),
         ),
         Downloading() || Verifying() => TextButton(
           onPressed: () => parts.map((m) => m.id).forEach(manager.cancel),
-          child: Text(l10n.cancel),
+          child: Text(
+            l10n.cancel,
+            semanticsLabel: '${l10n.cancel}: ${model.title}',
+          ),
         ),
         Installed() => IconButton(
           icon: const Icon(Icons.delete_outline),

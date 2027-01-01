@@ -1,5 +1,9 @@
 abstract interface class SpeechOutput {
-  /// Completes when the sentence has been spoken or [stop] is called.
   Future<void> speak(String sentence);
   Future<void> stop();
+
+  /// A call or another app took the sound, or the headphones were unplugged,
+  /// while a sentence was spoken. That sentence has been cut off; the next one
+  /// should not follow by itself.
+  Stream<void> get interruptions;
 }

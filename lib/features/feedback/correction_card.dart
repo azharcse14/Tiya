@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/database.dart';
+import '../../app/english.dart';
 import '../../app/providers.dart';
 import '../../l10n/app_localizations.dart';
 import '../shadowing/word_match.dart';
@@ -27,10 +28,18 @@ class CorrectionCard extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(l10n.youSaid, style: text.labelMedium),
-                  Text(correction.original),
+                  Semantics(
+                    attributedLabel: englishLabel(correction.original),
+                    excludeSemantics: true,
+                    child: Text(correction.original),
+                  ),
                   const SizedBox(height: 8),
                   Text(l10n.better, style: text.labelMedium),
-                  Text.rich(_marked(context), style: text.bodyLarge),
+                  Semantics(
+                    attributedLabel: englishLabel(correction.corrected),
+                    excludeSemantics: true,
+                    child: Text.rich(_marked(context), style: text.bodyLarge),
+                  ),
                 ],
               ),
             ),

@@ -317,5 +317,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noCorrections => 'No suggestions this time';
 
   @override
-  String get wpmEmpty => 'Your speaking speed will appear here after a scene.';
+  String get wpmEmpty =>
+      'Your speaking speed will appear here after you talk in a scene.';
 }

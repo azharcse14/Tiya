@@ -650,7 +650,7 @@ abstract class AppLocalizations {
   /// No description provided for @wpmEmpty.
   ///
   /// In en, this message translates to:
-  /// **'Your speaking speed will appear here after a scene.'**
+  /// **'Your speaking speed will appear here after you talk in a scene.'**
   String get wpmEmpty;
 }
 

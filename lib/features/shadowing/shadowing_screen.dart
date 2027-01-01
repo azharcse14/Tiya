@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:voice_core/voice_core.dart';
 
+import '../../app/english.dart';
 import '../../app/providers.dart';
 import '../../l10n/app_localizations.dart';
 import '../conversation/parrot.dart';
@@ -199,32 +200,34 @@ class _ShadowingScreenState extends ConsumerState<ShadowingScreen> {
   ) {
     final colors = Theme.of(context).colorScheme;
     final showMissed = _status == _Status.done && _heard.isNotEmpty;
-    return Text.rich(
-      TextSpan(
-        children: [
-          for (final (i, word) in words.indexed) ...[
-            if (i > 0) const TextSpan(text: ' '),
-            TextSpan(
-              text: word,
-              style: matched[i]
-                  ? TextStyle(
-                      color: colors.primary,
-                      fontWeight: FontWeight.bold,
-                    )
-                  : showMissed
-                  ? TextStyle(
-                      color: colors.error,
-                      decoration: TextDecoration.underline,
-                    )
-                  : null,
-            ),
+    return Semantics(
+      attributedLabel: englishLabel(sentence),
+      excludeSemantics: true,
+      child: Text.rich(
+        TextSpan(
+          children: [
+            for (final (i, word) in words.indexed) ...[
+              if (i > 0) const TextSpan(text: ' '),
+              TextSpan(
+                text: word,
+                style: matched[i]
+                    ? TextStyle(
+                        color: colors.primary,
+                        fontWeight: FontWeight.bold,
+                      )
+                    : showMissed
+                    ? TextStyle(
+                        color: colors.error,
+                        decoration: TextDecoration.underline,
+                      )
+                    : null,
+              ),
+            ],
           ],
-        ],
+        ),
+        textAlign: TextAlign.center,
+        style: style,
       ),
-      semanticsLabel: sentence,
-      textAlign: TextAlign.center,
-      style: style,
-      locale: const Locale('en'),
     );
   }
 }

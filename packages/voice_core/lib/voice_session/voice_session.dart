@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../reply_engine/reply_engine.dart';
@@ -27,7 +29,11 @@ class VoiceSession extends ChangeNotifier {
     required this.opening,
     required this.closing,
     required this.maxTurns,
-  });
+  }) {
+    _interruptions = output.interruptions.listen((_) => interrupt());
+  }
+
+  late final StreamSubscription<void> _interruptions;
 
   final SpeechEngine speech;
   final ReplyEngine reply;
@@ -238,6 +244,7 @@ class VoiceSession extends ChangeNotifier {
 
   @override
   void dispose() {
+    _interruptions.cancel();
     // When idle, the reply engine may already work for the next screen.
     if (_state != VoiceSessionState.idle) interrupt();
     _disposed = true;

@@ -189,6 +189,31 @@ void main() {
     expect(output.spoken, ['Hi.', 'Nice!', 'Why?']);
   });
 
+  test(
+    'a call while speaking ends the turn, without the next sentence',
+    () async {
+      final output = FakeSpeechOutput(perCharacter: const Duration(seconds: 1));
+      final session = make(
+        output: output,
+        reply: FakeReplyEngine(chunkGap: _fast),
+      );
+      unawaited(session.start());
+      await pumpEventQueue();
+      output.interrupt(); // During the opening.
+      await pumpEventQueue();
+      expect(session.state, VoiceSessionState.idle);
+
+      unawaited(session.sendText('hello'));
+      while (session.state != VoiceSessionState.speaking) {
+        await Future<void>.delayed(_fast);
+      }
+      output.interrupt();
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(session.state, VoiceSessionState.idle);
+      expect(output.spoken, ['Hi.', 'That sounds great.']);
+    },
+  );
+
   test('disposing mid-speech is safe', () async {
     final session = make();
     unawaited(session.start());

@@ -316,5 +316,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get noCorrections => 'এবার কোনো পরামর্শ নেই';
 
   @override
-  String get wpmEmpty => 'একটি দৃশ্য শেষ করলে আপনার বলার গতি এখানে দেখা যাবে।';
+  String get wpmEmpty =>
+      'কোনো দৃশ্যে মুখে কথা বললে আপনার বলার গতি এখানে দেখা যাবে।';
 }

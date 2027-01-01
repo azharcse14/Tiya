@@ -134,8 +134,18 @@ class FakeSpeechOutput implements SpeechOutput {
 
   final Duration perCharacter;
   final List<String> spoken = [];
+  final _interruptions = StreamController<void>.broadcast(sync: true);
   Timer? _timer;
   Completer<void>? _done;
+
+  @override
+  Stream<void> get interruptions => _interruptions.stream;
+
+  /// A call comes in.
+  void interrupt() {
+    _interruptions.add(null);
+    unawaited(stop());
+  }
 
   @override
   Future<void> speak(String sentence) {

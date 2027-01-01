@@ -1,18 +1,12 @@
 # To do
 
-Done: M0 to M5. Left: M6. Details of each milestone are in [SPEC.md](SPEC.md) §10.
+Done: M0 to M6, as far as an emulator and a simulator can show. Left: the tests on real phones below. M6 is accepted when the full offline flow works on one Android phone and one iPhone. Details of each milestone are in [SPEC.md](SPEC.md) §10.
 
-## M6: accessibility, errors, release
+## Before a store release
 
-Accept when the full offline flow works on one Android phone and one iPhone.
-
-- [ ] Screen readers, large text, reduced motion, contrast in dark mode
-- [ ] Calls and unplugged headphones while Tiya speaks (`audio_session`, otherwise remove that dependency)
-- [ ] Decide: should conversations stay out of the phone's cloud backup? They are in it now, for the sake of progress
-- [ ] Release builds for both platforms; check that they log no conversation text
-- [ ] Android release signing key (release builds use the debug key now)
+- [ ] Create the Android signing key (README, "Release builds"). Until then release builds use the debug key
 - [ ] `flutter_tts` has no Swift Package Manager support; check before a Flutter upgrade
-- [ ] README with features, screenshots and how it works
+- [ ] The 1024 px iOS icon has an alpha channel, which the App Store refuses
 
 ## Owner: test on real phones
 
@@ -27,7 +21,8 @@ Both phones:
 - [ ] Are words per minute and long pauses believable?
 - [ ] A complete scene by voice, on speaker and on headphones: does Tiya ever answer her own voice?
 - [ ] Time from the end of speaking to the first word, above all for the first reply
-- [ ] A phone call, and unplugging headphones, while listening
+- [ ] A phone call, and unplugging headphones, while listening and while Tiya speaks
+- [ ] TalkBack and VoiceOver in Bangla: is English text read with an English voice?
 - [ ] In a debug run, `TinyAsrEngine: X ms of audio, done after Y ms` should have Y close to X
 
 Android:
