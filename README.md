@@ -1,16 +1,13 @@
-# animated_path
+# Tiya (টিয়া)
 
-A new Flutter project.
+On-device spoken English practice for Bangla speakers. Android (API 30+, arm64) and iOS 16+.
 
-## Getting Started
+- [SPEC.md](SPEC.md): what is being built, milestone by milestone
+- [DECISIONS.md](DECISIONS.md): verified facts, pinned models, deviations
 
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```sh
+flutter pub get
+flutter analyze
+flutter test
+flutter run
+```
