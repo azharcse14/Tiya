@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "models": [
+    {
+      "id": "asr-en",
+      "type": "asr",
+      "title": "English voice",
+      "url": "https://huggingface.co/TelegramMessenger/TinyASR/resolve/688bb321efd4609a4ff1378647faba0a6ce4e48e/models/en-ru-uk.tzf.gz",
+      "mirrorUrl": null,
+      "compressed": "gzip",
+      "sizeBytes": 33400935,
+      "unpackedBytes": 38257705,
+      "sha256": "5215d4e6c90b9c119f1267862d83833ba5b6ea9c28c5df4ebefe4265e26f2f53",
+      "minRamGB": 3,
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "vad",
+      "type": "vad",
+      "title": "Voice detector",
+      "url": "https://huggingface.co/TelegramMessenger/TinyASR/resolve/688bb321efd4609a4ff1378647faba0a6ce4e48e/models/silero_vad.onnx.gz",
+      "mirrorUrl": null,
+      "compressed": "gzip",
+      "sizeBytes": 1936861,
+      "unpackedBytes": 2204103,
+      "sha256": "4f4fd094f7d05a852d037c5c190c91fd2c0b87047f4f788da63ad7322e7fbc13",
+      "minRamGB": 3,
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "llm-light",
+      "type": "llm",
+      "title": "Qwen3 0.6B",
+      "url": "https://huggingface.co/litert-community/Qwen3-0.6B/resolve/8d42ab5f1db14cad987fac57aeb17d070f9e180d/Qwen3-0.6B.litertlm",
+      "mirrorUrl": null,
+      "compressed": null,
+      "sizeBytes": 613722264,
+      "sha256": "c5f39b4191926786c3e6668b62af4d6eb15248dfc7a5348252a9b406f33f2108",
+      "minRamGB": 4,
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "llm-mid",
+      "type": "llm",
+      "title": "Qwen2.5 1.5B",
+      "url": "https://huggingface.co/litert-community/Qwen2.5-1.5B-Instruct/resolve/60257f9f1d00ca1f24cc5ce3b829b4139be1ca2b/Qwen2.5-1.5B-Instruct_multi-prefill-seq_q8_ekv4096.litertlm",
+      "mirrorUrl": null,
+      "compressed": null,
+      "sizeBytes": 1597922856,
+      "sha256": "c4a9b7289365ab80fe599b844b77ad253eb3c53fb0e5d963d699146a6f01255e",
+      "minRamGB": 6,
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "llm-best",
+      "type": "llm",
+      "title": "Gemma 4 E2B",
+      "url": "https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/b3ca0d2f076785a8f4b2219ddbd2bdb99954eae1/gemma-4-E2B-it.litertlm",
+      "mirrorUrl": null,
+      "compressed": null,
+      "sizeBytes": 2588147712,
+      "sha256": "181938105e0eefd105961417e8da75903eacda102c4fce9ce90f50b97139a63c",
+      "minRamGB": 8,
+      "license": "Apache-2.0"
+    }
+  ]
+}

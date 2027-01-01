@@ -1,6 +1,10 @@
+import 'dart:io';
+
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:voice_core/voice_core.dart';
 
 import '../../app/providers.dart';
 import '../../l10n/app_localizations.dart';
@@ -69,12 +73,12 @@ class SettingsScreen extends ConsumerWidget {
           ),
           header(l10n.models),
           for (final model in ref.watch(modelManagerProvider).catalog)
-            ModelTile(model),
+            if (model.kind != ModelKind.vad) ModelTile(model),
           ListTile(
             leading: const Icon(Icons.file_open_outlined),
             title: Text(l10n.importModel),
-            subtitle: Text(l10n.comingSoon),
-            enabled: false,
+            subtitle: Text(l10n.importBody),
+            onTap: () => _import(context, ref),
           ),
           const Divider(),
           ListTile(
@@ -87,6 +91,23 @@ class SettingsScreen extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  Future<void> _import(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final manager = ref.read(modelManagerProvider);
+    // On Android and iOS the picker hands over a private copy.
+    final file = await openFile();
+    if (file == null) return;
+    final size = await file.length();
+    final model = manager.catalog.where((m) => m.sizeBytes == size).firstOrNull;
+    if (model == null) {
+      await File(file.path).delete();
+      messenger.showSnackBar(SnackBar(content: Text(l10n.importUnknown)));
+      return;
+    }
+    await manager.importFile(model.id, file.path);
   }
 
   Future<void> _deleteData(BuildContext context, WidgetRef ref) async {

@@ -12,6 +12,13 @@ class _BrokenReply extends FakeReplyEngine {
   Stream<String> send(String userText) => Stream.error(StateError('x'));
 }
 
+final _fakes = [
+  modelManagerProvider.overrideWith((_) => FakeModelManager()),
+  deviceInfoProvider.overrideWith(
+    (_) async => (ramGB: 6, freeBytes: 42000000000),
+  ),
+];
+
 const _mic = 'কথা বলা শুরু করুন';
 const _idle = 'মাইকে চাপ দিয়ে কথা বলুন';
 
@@ -23,6 +30,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          ..._fakes,
           if (reply != null) replyEngineProvider.overrideWithValue(reply),
         ],
         child: const TiyaApp(),
@@ -98,7 +106,9 @@ void main() {
   });
 
   testWidgets('a model downloads after the user agrees', (tester) async {
-    await tester.pumpWidget(const ProviderScope(child: TiyaApp()));
+    await tester.pumpWidget(
+      ProviderScope(overrides: _fakes, child: const TiyaApp()),
+    );
     await tester.pump(const Duration(seconds: 1));
     await tester.tap(find.text('ডাউনলোড').first);
     await tester.pump();

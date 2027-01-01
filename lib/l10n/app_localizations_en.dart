@@ -82,11 +82,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get installed => 'Ready';
 
   @override
-  String downloadFailed(String reason) {
-    return 'Download failed: $reason';
-  }
-
-  @override
   String get scenesTitle => 'Choose a scene';
 
   @override
@@ -221,9 +216,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importModel => 'Import a model file';
 
   @override
-  String get comingSoon => 'Coming soon';
-
-  @override
   String get language => 'App language';
 
   @override
@@ -235,4 +227,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dataDeleted => 'Your data was deleted';
+
+  @override
+  String get failNoSpace => 'Not enough free space';
+
+  @override
+  String get failNetwork =>
+      'Could not download. Check the internet and try again';
+
+  @override
+  String get failHash => 'The file is damaged or is not the right one';
+
+  @override
+  String get failStorage => 'Could not save the file';
+
+  @override
+  String get importUnknown => 'This file does not match any Tiya model';
+
+  @override
+  String get importBody => 'Choose a model file you already have';
 }

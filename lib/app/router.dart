@@ -7,8 +7,8 @@ import '../features/scenes/scenes_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/setup/setup_screen.dart';
 
-GoRouter createRouter() => GoRouter(
-  initialLocation: '/setup',
+GoRouter createRouter({required String initialLocation}) => GoRouter(
+  initialLocation: initialLocation,
   routes: [
     GoRoute(path: '/setup', builder: (_, _) => const SetupScreen()),
     GoRoute(

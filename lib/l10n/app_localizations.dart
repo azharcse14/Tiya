@@ -209,12 +209,6 @@ abstract class AppLocalizations {
   /// **'Ready'**
   String get installed;
 
-  /// No description provided for @downloadFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Download failed: {reason}'**
-  String downloadFailed(String reason);
-
   /// No description provided for @scenesTitle.
   ///
   /// In en, this message translates to:
@@ -479,12 +473,6 @@ abstract class AppLocalizations {
   /// **'Import a model file'**
   String get importModel;
 
-  /// No description provided for @comingSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'Coming soon'**
-  String get comingSoon;
-
   /// No description provided for @language.
   ///
   /// In en, this message translates to:
@@ -508,6 +496,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your data was deleted'**
   String get dataDeleted;
+
+  /// No description provided for @failNoSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough free space'**
+  String get failNoSpace;
+
+  /// No description provided for @failNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not download. Check the internet and try again'**
+  String get failNetwork;
+
+  /// No description provided for @failHash.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is damaged or is not the right one'**
+  String get failHash;
+
+  /// No description provided for @failStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the file'**
+  String get failStorage;
+
+  /// No description provided for @importUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'This file does not match any Tiya model'**
+  String get importUnknown;
+
+  /// No description provided for @importBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a model file you already have'**
+  String get importBody;
 }
 
 class _AppLocalizationsDelegate

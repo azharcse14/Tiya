@@ -14,7 +14,9 @@ class TiyaApp extends ConsumerStatefulWidget {
 }
 
 class _TiyaAppState extends ConsumerState<TiyaApp> {
-  final _router = createRouter();
+  late final _router = createRouter(
+    initialLocation: ref.read(startsSetUpProvider) ? '/' : '/setup',
+  );
 
   @override
   void dispose() {

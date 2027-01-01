@@ -19,20 +19,30 @@ class ModelTile extends ConsumerWidget {
   const ModelTile(this.model, {super.key});
   final ModelSpec model;
 
+  static int _size(List<ModelSpec> parts) =>
+      parts.fold(0, (sum, m) => sum + m.sizeBytes);
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final manager = ref.read(modelManagerProvider);
-    final state =
-        ref.watch(modelStateProvider(model.id)).value ?? const NotInstalled();
+    final parts = withCompanions(model, manager.catalog);
+    // The first part that is not ready speaks for all.
+    final state = parts
+        .map((m) => ref.watch(modelStateProvider(m.id)).value)
+        .firstWhere((s) => s is! Installed, orElse: () => const Installed());
+    final missing = [
+      for (final m in parts)
+        if (ref.watch(modelStateProvider(m.id)).value is! Installed) m,
+    ];
     final details =
-        '${formatBytes(model.sizeBytes, l10n.localeName)} · '
+        '${formatBytes(_size(missing), l10n.localeName)} · '
         '${l10n.needsRam(NumberFormat('0', l10n.localeName).format(model.minRamGB))}';
 
     return ListTile(
       title: Text(model.title),
       subtitle: switch (state) {
-        NotInstalled() => Text(details),
+        null || NotInstalled() => Text(details),
         Downloading(:final received, :final total) => Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -52,29 +62,39 @@ class ModelTile extends ConsumerWidget {
         ),
         Verifying() => Text(l10n.verifying),
         Installed() => Text(l10n.installed),
-        Failed(:final reason) => Text(l10n.downloadFailed(reason)),
+        Failed(:final reason) => Text(switch (reason) {
+          ModelFailure.noSpace => l10n.failNoSpace,
+          ModelFailure.network => l10n.failNetwork,
+          ModelFailure.wrongHash => l10n.failHash,
+          ModelFailure.storage => l10n.failStorage,
+        }, style: TextStyle(color: Theme.of(context).colorScheme.error)),
       },
       trailing: switch (state) {
+        null => null,
         NotInstalled() || Failed() => FilledButton.tonal(
-          onPressed: () => _confirm(context, ref),
+          onPressed: () => _confirm(context, ref, missing),
           child: Text(l10n.download),
         ),
         Downloading() || Verifying() => TextButton(
-          onPressed: () => manager.cancel(model.id),
+          onPressed: () => parts.map((m) => m.id).forEach(manager.cancel),
           child: Text(l10n.cancel),
         ),
         Installed() => IconButton(
           icon: const Icon(Icons.delete_outline),
           tooltip: '${l10n.delete}: ${model.title}',
-          onPressed: () => manager.delete(model.id),
+          onPressed: () => parts.map((m) => m.id).forEach(manager.delete),
         ),
       },
     );
   }
 
-  Future<void> _confirm(BuildContext context, WidgetRef ref) async {
+  Future<void> _confirm(
+    BuildContext context,
+    WidgetRef ref,
+    List<ModelSpec> parts,
+  ) async {
     final l10n = AppLocalizations.of(context);
-    final device = await ref.read(deviceInfoProvider.future);
+    final device = await ref.refresh(deviceInfoProvider.future);
     if (!context.mounted) return;
     var wifiOnly = true;
     final agreed = await showDialog<bool>(
@@ -86,12 +106,13 @@ class ModelTile extends ConsumerWidget {
           content: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                l10n.modelSize(formatBytes(model.sizeBytes, l10n.localeName)),
-              ),
+              Text(l10n.modelSize(formatBytes(_size(parts), l10n.localeName))),
               Text(
                 l10n.deviceFree(
-                  NumberFormat('0', l10n.localeName).format(device.freeGB),
+                  NumberFormat(
+                    '0',
+                    l10n.localeName,
+                  ).format(device.freeBytes ~/ 1e9),
                 ),
               ),
               Text(l10n.modelLicense(model.license)),
@@ -116,10 +137,10 @@ class ModelTile extends ConsumerWidget {
         ),
       ),
     );
-    if (agreed ?? false) {
-      await ref
-          .read(modelManagerProvider)
-          .download(model.id, wifiOnly: wifiOnly);
+    if (!(agreed ?? false)) return;
+    final manager = ref.read(modelManagerProvider);
+    for (final part in parts) {
+      await manager.download(part.id, wifiOnly: wifiOnly);
     }
   }
 }

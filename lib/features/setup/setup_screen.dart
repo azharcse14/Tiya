@@ -20,11 +20,14 @@ class SetupScreen extends ConsumerWidget {
     final device = ref.watch(deviceInfoProvider).value;
     final best = ref.watch(recommendedModelProvider).value;
     final catalog = ref.watch(modelManagerProvider).catalog;
-    final needed = [...catalog.where((m) => m.kind != ModelKind.llm), ?best];
-    final others = catalog.where((m) => !needed.contains(m));
-    final ready = needed.every(
-      (m) => ref.watch(modelStateProvider(m.id)).value is Installed,
-    );
+    final shown = catalog.where((m) => m.kind != ModelKind.vad);
+    final needed = [...shown.where((m) => m.kind == ModelKind.asr), ?best];
+    final others = shown.where((m) => !needed.contains(m));
+    bool installed(ModelKind kind) => catalog
+        .where((m) => m.kind == kind)
+        .map((m) => ref.watch(modelStateProvider(m.id)).value)
+        .any((state) => state is Installed);
+    final ready = ModelKind.values.map(installed).every((done) => done);
 
     return Scaffold(
       body: SafeArea(
@@ -56,7 +59,7 @@ class SetupScreen extends ConsumerWidget {
                           const SizedBox(height: 12),
                           Text(
                             '${l10n.deviceRam(number.format(device.ramGB))}\n'
-                            '${l10n.deviceFree(number.format(device.freeGB))}',
+                            '${l10n.deviceFree(number.format(device.freeBytes ~/ 1e9))}',
                           ),
                         ],
                       ],

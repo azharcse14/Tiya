@@ -82,11 +82,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get installed => 'প্রস্তুত';
 
   @override
-  String downloadFailed(String reason) {
-    return 'ডাউনলোড হয়নি: $reason';
-  }
-
-  @override
   String get scenesTitle => 'একটি দৃশ্য বেছে নিন';
 
   @override
@@ -221,9 +216,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get importModel => 'মডেল ফাইল ইমপোর্ট';
 
   @override
-  String get comingSoon => 'শিগগিরই আসছে';
-
-  @override
   String get language => 'অ্যাপের ভাষা';
 
   @override
@@ -235,4 +227,22 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get dataDeleted => 'আপনার তথ্য মুছে ফেলা হয়েছে';
+
+  @override
+  String get failNoSpace => 'খালি জায়গা কম আছে';
+
+  @override
+  String get failNetwork => 'ডাউনলোড হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন';
+
+  @override
+  String get failHash => 'ফাইলটি নষ্ট বা সঠিক ফাইল নয়';
+
+  @override
+  String get failStorage => 'ফাইলটি রাখা যায়নি';
+
+  @override
+  String get importUnknown => 'এই ফাইলটি টিয়ার কোনো মডেলের সাথে মেলে না';
+
+  @override
+  String get importBody => 'আপনার কাছে থাকা মডেল ফাইল বেছে নিন';
 }

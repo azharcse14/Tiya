@@ -68,14 +68,6 @@
   },
   "verifying": "Checking the file",
   "installed": "Ready",
-  "downloadFailed": "Download failed: {reason}",
-  "@downloadFailed": {
-    "placeholders": {
-      "reason": {
-        "type": "String"
-      }
-    }
-  },
   "scenesTitle": "Choose a scene",
   "level": "Level {level}",
   "@level": {
@@ -127,9 +119,14 @@
   "voice": "Voice",
   "voiceSpeed": "Speaking speed",
   "importModel": "Import a model file",
-  "comingSoon": "Coming soon",
   "language": "App language",
   "deleteData": "Delete my data",
   "deleteDataBody": "This removes your saved sentences. It cannot be undone.",
-  "dataDeleted": "Your data was deleted"
+  "dataDeleted": "Your data was deleted",
+  "failNoSpace": "Not enough free space",
+  "failNetwork": "Could not download. Check the internet and try again",
+  "failHash": "The file is damaged or is not the right one",
+  "failStorage": "Could not save the file",
+  "importUnknown": "This file does not match any Tiya model",
+  "importBody": "Choose a model file you already have"
 }

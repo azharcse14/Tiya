@@ -83,7 +83,7 @@ Hugging Face answers a range request with 206 (measured), so resume is possible.
 ## Deviations from the spec
 
 1. `ReplyEngine.startChat` has nullable `temperature`, `topK` and `topP`. The spec's non-null optional parameters do not compile without defaults, and null lets each model use its own sampling.
-2. iOS also has the `extended-virtual-addressing` entitlement, which the LLM package asks for with large models.
+2. Withdrawn in M2: the `extended-virtual-addressing` entitlement.
 3. The Android manifest declares the `TTS_SERVICE` query, which `flutter_tts` needs on Android 11+.
 4. The previous contents of this repository (an animated-path demo and its web and desktop folders) were removed. They remain in git history.
 5. `assets/models.json`, `tools/gen_manifest.dart` and `assets/scenes.json` are not in M0. They arrive with the milestones that read them (M1 and M2).
@@ -92,7 +92,7 @@ Hugging Face answers a range request with 206 (measured), so resume is possible.
 
 M0 acceptance is builds only. Coming up:
 
-- Before the first iPhone install: signing with the two memory entitlements needs them enabled for `com.tiya.app` in the Apple developer account.
+- Before the first iPhone install: check that Xcode can sign with the `increased-memory-limit` entitlement (see M2).
 - M2: kill the app during a large download, then reopen it. Switch from Wi-Fi to mobile data.
 - M3: recognition of Bangla-accented English, and whether filler words survive (see below).
 - M4: memory use per model, reply speed, and no echo loop on speaker and headphones.
@@ -120,3 +120,29 @@ The same output had stray punctuation (`«`, `»`, `…`), so strip punctuation 
 - The UI starts in Bangla whatever the phone's language is. The user can change it in Settings.
 - The sentence splitter, reasoning and markdown removal, and the conversation state machine are real code, tested, and stay when the fakes go.
 - Checked by running: the main screens on the Android emulator in light and dark mode, and the setup screen on the iOS simulator. Screen readers were not tried by hand (M6).
+
+## M2: model manager and setup
+
+- **Downloader:** `background_downloader`, the one the LLM package already brings in, in a scope of its own. It keeps going in the background and has a real Wi-Fi only mode.
+- **64 MB chunks:** measured on Android, that downloader starts a file from zero after the process is killed, and leaves its temporary file behind. So files are fetched in chunks with HTTP ranges, and only missing chunks are fetched again. Stray temporary files are removed.
+- **Installed means verified:** the final file name appears only after the SHA-256 matched. The name contains the start of the hash, so a new model version is a new file.
+- **Import** recognises a file by its exact size, then checks the hash like a download.
+- The voice detector is hidden and travels with the English voice. Setup opens at start until speech and one LLM are installed.
+- `Failed` carries a `ModelFailure` value instead of text, so that the UI can translate it.
+- `tools/gen_manifest.dart` writes `assets/models.json`. Every model is pinned to a commit. `mirrorUrl` is supported, but there are no mirrors yet.
+- Registering LLM files with the LLM package (`fromFile`) comes with the engine in M4.
+- **Entitlement removed:** `extended-virtual-addressing` needs a paid Apple account, so an iPhone build with a free team would fail to sign. Apple's table does not list `increased-memory-limit`. If Xcode refuses it, remove it from `Runner.entitlements` too; Gemma 4 may then not fit in memory.
+
+### Checked by running
+
+| Check | Android emulator | iOS simulator |
+|---|---|---|
+| Download, join, hash, unpack | yes, including Qwen3 0.6B (614 MB) | yes, 2 MB file in 2 chunks |
+| Wrong hash refused, nothing kept | unit test | yes |
+| Process killed at 35%, continues at 33% by itself | yes | not tested |
+| Wi-Fi only waits on mobile data, then continues | yes | not tested |
+| Import of a wrong and a right file | yes | not tested |
+
+### Open risk: download speed on iOS
+
+Measured on the simulator: the same Hugging Face file came at about 9 MB/s over a plain connection, but at 0.1 to 0.8 MB/s through the iOS background session (over QUIC). GitHub files were fast through the same session. The owner must time a model download on a real iPhone. If it is slow there too, write another `Fetcher` for iOS that downloads in the foreground; nothing else has to change.

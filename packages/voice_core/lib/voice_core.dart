@@ -1,3 +1,7 @@
+export 'model_manager/background_fetcher.dart';
+export 'model_manager/chunked_file.dart';
+export 'model_manager/fetcher.dart';
+export 'model_manager/local_model_manager.dart';
 export 'model_manager/model_manager.dart';
 export 'reply_engine/reply_engine.dart';
 export 'reply_engine/reply_text.dart';
