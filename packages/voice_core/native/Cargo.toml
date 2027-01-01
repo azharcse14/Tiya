@@ -1,0 +1,21 @@
+# TinyASR's C API as a shared library for hook/build.dart.
+[package]
+name = "tiya_asr"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+tinyasr = { path = "tinyasr", features = ["c-api"] }
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[workspace]

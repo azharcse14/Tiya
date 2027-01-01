@@ -1,0 +1,176 @@
+{
+  "@@locale": "en",
+  "setupTitle": "Get Tiya ready",
+  "setupBody": "Tiya works on your phone without internet. Download the models once.",
+  "deviceRam": "Memory: {gb} GB",
+  "@deviceRam": {
+    "placeholders": {
+      "gb": {
+        "type": "String"
+      }
+    }
+  },
+  "deviceFree": "Free space: {gb} GB",
+  "@deviceFree": {
+    "placeholders": {
+      "gb": {
+        "type": "String"
+      }
+    }
+  },
+  "recommended": "Recommended for your phone",
+  "otherModels": "Other models",
+  "notNow": "Not now",
+  "continueLabel": "Continue",
+  "download": "Download",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "downloadTitle": "Download {name}?",
+  "@downloadTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "modelSize": "Size: {size}",
+  "@modelSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "modelLicense": "License: {license}",
+  "@modelLicense": {
+    "placeholders": {
+      "license": {
+        "type": "String"
+      }
+    }
+  },
+  "needsRam": "Needs {gb} GB memory",
+  "@needsRam": {
+    "placeholders": {
+      "gb": {
+        "type": "String"
+      }
+    }
+  },
+  "wifiOnly": "Wi-Fi only",
+  "downloading": "Downloading {percent}",
+  "@downloading": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "verifying": "Checking the file",
+  "installed": "Ready",
+  "scenesTitle": "Choose a scene",
+  "level": "Level {level}",
+  "@level": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "progress": "Progress",
+  "settings": "Settings",
+  "loadFailed": "Could not load this. Please try again.",
+  "retry": "Try again",
+  "stateIdle": "Tap the mic and speak",
+  "stateListening": "Listening. Tap when you finish",
+  "stateThinking": "Tiya is thinking",
+  "stateSpeaking": "Tiya is speaking. Tap to reply",
+  "stateError": "Something went wrong. Tap to try again",
+  "heardNothing": "I did not hear anything. Tap and try again",
+  "sceneFinished": "Scene finished. Well done!",
+  "micStart": "Start speaking",
+  "micStop": "Finish speaking",
+  "captionsShow": "Show captions",
+  "captionsHide": "Hide captions",
+  "hints": "Useful phrases",
+  "typeInstead": "Type instead",
+  "typeHint": "Write in English",
+  "send": "Send",
+  "end": "End",
+  "you": "You",
+  "feedbackTitle": "Feedback",
+  "seeFeedback": "See feedback",
+  "wpm": "Words per minute",
+  "longPauses": "Long pauses",
+  "fillers": "Filler words (about)",
+  "distinctWords": "Different words",
+  "aiAdvice": "AI suggestions, may be wrong",
+  "youSaid": "You said",
+  "better": "Better",
+  "savePhrase": "Save to phrasebook",
+  "removePhrase": "Remove from phrasebook",
+  "practiseAgain": "Practise again",
+  "otherScene": "Choose another scene",
+  "streak": "Day streak",
+  "wpmChart": "Words per minute, recent sessions",
+  "phrasebook": "Phrasebook",
+  "phrasebookEmpty": "Sentences you save will appear here.",
+  "models": "Models",
+  "voice": "Voice",
+  "voiceSpeed": "Speaking speed",
+  "importModel": "Import a model file",
+  "language": "App language",
+  "deleteData": "Delete my data",
+  "deleteDataBody": "This removes your conversations, progress, saved sentences and settings. Models stay. It cannot be undone.",
+  "dataDeleted": "Your data was deleted",
+  "failNoSpace": "Not enough free space",
+  "failNetwork": "Could not download. Check the internet and try again",
+  "failHash": "The file is damaged or is not the right one",
+  "failStorage": "Could not save the file",
+  "importUnknown": "This file does not match any Tiya model",
+  "importBody": "Choose a model file you already have",
+  "micDenied": "The microphone is not allowed. Allow it in your phone settings, or type your answer",
+  "micDeniedShort": "The microphone is not allowed. Allow it in your phone settings",
+  "getModels": "Get models",
+  "voiceMissing": "To practise speaking, download the English voice model first.",
+  "shadowingOffer": "The conversation model is not here yet. Until then, practise by reading sentences aloud.",
+  "shadowing": "Read aloud",
+  "shadowingIdle": "Tap the mic and read the sentence",
+  "shadowingScore": "{matched} of {total} words matched",
+  "shadowingPerfect": "Great! Every word matched",
+  "shadowingMissed": "Try again: {words}",
+  "shadowingHeard": "Heard: {text}",
+  "next": "Next",
+  "finish": "Finish",
+  "@shadowingScore": {
+    "placeholders": {
+      "matched": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "@shadowingMissed": {
+    "placeholders": {
+      "words": {
+        "type": "String"
+      }
+    }
+  },
+  "@shadowingHeard": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "noVoice": "This phone has no English voice, so only text is shown. You can add an English voice in the phone settings.",
+  "replyUnavailable": "The model could not start. Try a smaller model from Settings",
+  "phrasesUsed": "Useful phrases used",
+  "reviewing": "Tiya is checking your sentences",
+  "reviewFailed": "Could not check your sentences",
+  "noCorrections": "No suggestions this time",
+  "wpmEmpty": "Your speaking speed will appear here after you talk in a scene."
+}

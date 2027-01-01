@@ -11,10 +11,17 @@ dependencies:
   flutter:
     sdk: flutter
   audio_session: ^0.2.4
+  background_downloader: ^9.8.1
+  code_assets: ^2.2.0
+  crypto: ^3.0.6
+  ffi: ^2.2.0
   flutter_edge_ai: ^2.9.6
   flutter_edge_ai_litertlm: ^1.25.2
   flutter_tts: ^4.2.5
+  hooks: ^2.2.0
   record: ^7.2.0
 
 dev_dependencies:
+  flutter_test:
+    sdk: flutter
   flutter_lints: ^6.0.0
