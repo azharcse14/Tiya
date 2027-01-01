@@ -165,5 +165,7 @@
         "type": "String"
       }
     }
-  }
+  },
+  "noVoice": "This phone has no English voice, so only text is shown. You can add an English voice in the phone settings.",
+  "replyUnavailable": "The model could not start. Try a smaller model from Settings"
 }

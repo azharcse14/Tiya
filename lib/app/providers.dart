@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:voice_core/fakes/fakes.dart';
 import 'package:voice_core/voice_core.dart';
 
 import 'model_storage.dart';
@@ -30,14 +29,50 @@ final speechEngineProvider = Provider<SpeechEngine>((ref) {
   return engine;
 });
 
-// Fakes until M4.
-final replyEngineProvider = Provider<ReplyEngine>((_) => FakeReplyEngine());
-final speechOutputProvider = Provider<SpeechOutput>((_) => FakeSpeechOutput());
+/// Stays loaded between scenes. The conversation screen picks the model.
+final replyEngineProvider = Provider<ReplyEngine>((ref) {
+  final manager = ref.watch(modelManagerProvider);
+  final engine = LiteRtReplyEngine(
+    (id) => manager.fileOf(manager.catalog.firstWhere((m) => m.id == id)).path,
+  );
+  ref.onDispose(engine.dispose);
+  return engine;
+});
+
+/// The largest installed LLM, or null.
+final replyModelProvider = Provider<String?>((ref) {
+  final installed = [
+    for (final m in ref.watch(modelManagerProvider).catalog)
+      if (m.kind == ModelKind.llm &&
+          ref.watch(modelStateProvider(m.id)).value is Installed)
+        m,
+  ]..sort((a, b) => b.sizeBytes.compareTo(a.sizeBytes));
+  return installed.firstOrNull?.id;
+});
+
+final speechOutputProvider = Provider<SpeechOutput>(
+  (ref) => SystemSpeechOutput(() {
+    final settings = ref.read(settingsProvider);
+    return (language: accents[settings.voice]!, speed: settings.speed);
+  }),
+);
+
+const accents = {'US': 'en-US', 'UK': 'en-GB', 'India': 'en-IN'};
 
 final deviceInfoProvider = FutureProvider.autoDispose<DeviceInfo>(
   (_) => readDeviceInfo(),
 );
-final voicesProvider = Provider((_) => const ['US', 'UK', 'India']);
+
+/// The accents that this phone has a voice for.
+final voicesProvider = FutureProvider<List<String>>((ref) async {
+  final output = ref.watch(speechOutputProvider);
+  if (output is! SystemSpeechOutput) return accents.keys.toList();
+  final found = await output.available(accents.values.toList());
+  return [
+    for (final MapEntry(:key, :value) in accents.entries)
+      if (found.contains(value)) key,
+  ];
+});
 
 final modelStateProvider = StreamProvider.family<ModelState, String>(
   (ref, id) => ref.watch(modelManagerProvider).watch(id),

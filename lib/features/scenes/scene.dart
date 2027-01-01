@@ -34,12 +34,15 @@ class Scene {
   /// "Sarah, a friendly hiring manager" -> "Sarah".
   String get characterName => character.split(',').first;
 
+  /// Longer than the one in the spec: with that one Qwen3 0.6B repeated the
+  /// user's sentences as its own. See DECISIONS.md.
   String get systemPrompt =>
       '''
-You are $character. Scene goal: $goal
-Speak simple English at $level level.
-Reply in 1 or 2 short sentences, then ask one question.
-Stay in character. Do not correct the user's English.
+This is a role play. You are $character. The user is the other person, not you. Scene goal: $goal
+The conversation has already started and you have greeted the user. Do not greet them or introduce yourself again.
+For each message from the user, react to it in one short sentence, then ask one new question about it.
+Talk to the user as "you". Never repeat or copy the user's sentence. Never answer your own question.
+Use simple English at $level level. Stay in character. Do not correct the user's English.
 No lists, emojis, or stage directions.''';
 }
 

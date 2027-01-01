@@ -610,6 +610,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Finish'**
   String get finish;
+
+  /// No description provided for @noVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone has no English voice, so only text is shown. You can add an English voice in the phone settings.'**
+  String get noVoice;
+
+  /// No description provided for @replyUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The model could not start. Try a smaller model from Settings'**
+  String get replyUnavailable;
 }
 
 class _AppLocalizationsDelegate

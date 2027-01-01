@@ -294,4 +294,12 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get finish => 'শেষ';
+
+  @override
+  String get noVoice =>
+      'এই ফোনে ইংরেজি কণ্ঠ নেই, তাই শুধু লেখা দেখাবে। ফোনের সেটিংস থেকে ইংরেজি কণ্ঠ যোগ করতে পারেন।';
+
+  @override
+  String get replyUnavailable =>
+      'মডেলটি চালু করা যায়নি। সেটিংস থেকে ছোট একটি মডেল নিয়ে দেখুন';
 }

@@ -35,6 +35,18 @@ class _BrokenReply extends FakeReplyEngine {
   Stream<String> send(String userText) => Stream.error(StateError('x'));
 }
 
+class _Unloadable extends FakeReplyEngine {
+  @override
+  Future<void> startChat({
+    required String system,
+    double? temperature,
+    int? topK,
+    double? topP,
+  }) => Future.error(const ReplyLoadFailed());
+  @override
+  Stream<String> send(String userText) => Stream.error(const ReplyLoadFailed());
+}
+
 void main() {
   late _Log log;
   setUp(() => log = _Log());
@@ -64,6 +76,7 @@ void main() {
     await session.tapMic();
     expect(states, [
       VoiceSessionState.speaking,
+      VoiceSessionState.thinking, // Until the model has loaded.
       VoiceSessionState.idle,
       VoiceSessionState.listening,
       VoiceSessionState.thinking,
@@ -113,6 +126,41 @@ void main() {
     expect(session.heardNothing, isTrue);
     expect(session.userTurns, 0);
     expect(session.state, VoiceSessionState.idle);
+  });
+
+  test('a model that cannot start is reported, the mic stays usable', () async {
+    final session = make(reply: _Unloadable());
+    await session.start();
+    expect(session.state, VoiceSessionState.error);
+    expect(session.replyUnavailable, isTrue);
+    await session.tapMic();
+    expect(session.replyUnavailable, isTrue);
+    expect(session.userTurns, 1);
+  });
+
+  test('sentences that were already said are left out', () async {
+    final session = make(
+      speech: _LoggingSpeech(log, lines: const ['I like to read books']),
+      reply: FakeReplyEngine(
+        chunkGap: _fast,
+        replies: const [
+          'I like to read books. That is great! Which book is the best?',
+          'That is great! Which book is the best?',
+          'Which book is the best?',
+        ],
+      ),
+    );
+    await session.start();
+    final replies = <String>[];
+    for (var i = 0; i < 3; i++) {
+      await session.tapMic();
+      replies.add(session.turns.last.text);
+    }
+    expect(replies, [
+      'That is great! Which book is the best?',
+      'That is great!',
+      'Which book is the best?', // Better than no reply.
+    ]);
   });
 
   test('a failing reply ends in error and can be retried', () async {

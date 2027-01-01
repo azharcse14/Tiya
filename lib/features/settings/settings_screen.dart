@@ -18,6 +18,7 @@ class SettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final settings = ref.watch(settingsProvider);
+    final voices = ref.watch(voicesProvider).value;
     final update = ref.read(settingsProvider.notifier).update;
     final speed =
         '${NumberFormat('0.0', l10n.localeName).format(settings.speed)}×';
@@ -48,12 +49,17 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
           header(l10n.voice),
+          if (voices != null && voices.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Text(l10n.noVoice),
+            ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Wrap(
               spacing: 8,
               children: [
-                for (final voice in ref.watch(voicesProvider))
+                for (final voice in voices ?? const <String>[])
                   ChoiceChip(
                     label: Text('English ($voice)'),
                     selected: voice == settings.voice,

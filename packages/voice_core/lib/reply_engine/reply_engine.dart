@@ -12,3 +12,8 @@ abstract interface class ReplyEngine {
   Future<void> cancel();
   Future<void> dispose();
 }
+
+/// The model file could not be started, for example for lack of memory.
+class ReplyLoadFailed implements Exception {
+  const ReplyLoadFailed();
+}

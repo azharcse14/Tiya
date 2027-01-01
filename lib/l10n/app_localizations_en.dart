@@ -295,4 +295,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get finish => 'Finish';
+
+  @override
+  String get noVoice =>
+      'This phone has no English voice, so only text is shown. You can add an English voice in the phone settings.';
+
+  @override
+  String get replyUnavailable =>
+      'The model could not start. Try a smaller model from Settings';
 }

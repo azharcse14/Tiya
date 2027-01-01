@@ -181,3 +181,40 @@ The emulators run at the speed of the Mac, so the delay says nothing about a pho
 3. Is the turn cut off while you think? Then raise the constants in `TurnTracker`.
 4. A phone call and unplugging headphones while listening.
 5. Whether "um" and "uh" appear in the heard text (needed for M5).
+
+## M4: replies and voice
+
+- **Model file for `llm-light`:** the original 614 MB file stays. `flutter_edge_ai_litertlm` 1.25.2 withholds it in its catalog and offers a 345 MB INT4 build instead. Both were compared here with the same prompts: the INT4 build often copied the user or wrote instructions instead of answers. The original ran on the Android emulator and the iOS simulator.
+- **Prompt (deviation from §6.1):** with the prompt in the spec, Qwen3 0.6B repeated the user's sentences as its own. The new prompt explains who is who and says that the greeting is over. Over 54 replies, those with a repeated sentence fell from 13 (a version that quoted the opening line) to 7. A repetition penalty of 1.1 or 1.2 did not lower the number, so none is set.
+- **Copies are dropped:** `VoiceSession` leaves out a sentence of four or more words that either side already said, unless nothing else comes.
+- **History (deviation from §6.1):** the chat keeps all turns instead of the last 6. A scene has 8 short turns in a window of 2048 tokens, and dropping turns would make the model read everything again. If the window does fill up, the package drops the oldest turns itself; there is no recap.
+- **Loading:** the model loads while the opening line is spoken, and stays loaded between scenes. With several LLMs installed the largest one is used.
+- The GPU is tried first, then the CPU. That is the package's own order.
+- A model that cannot start shows a message that suggests a smaller one.
+- **Voice:** the phone's own voices through `flutter_tts`. Settings lists only accents that the phone has. Without an English voice, captions are always on.
+- **No echo loop:** the mic is only on in the listening state, and `SpeechOutput.stop` returns after the sound has stopped. The test checks that the mic is never on while a sentence is spoken.
+- `audio_session` is not used yet. `record` and `flutter_tts` set the iOS category themselves. Calls and unplugged headphones while Tiya speaks come in M6.
+
+### Checked by running
+
+`integration_test/scene_test.dart`: 8 turns with the real recogniser, Qwen3 0.6B and the system voice. The mic is replaced by recordings of a synthetic voice.
+
+| Check | Android emulator | iOS simulator |
+|---|---|---|
+| 8 turns to the closing line, no overlap of mic and voice | yes | yes |
+| Cutting off a reply and a sentence, then going on | yes | yes |
+| Model load | 7 to 13 s (CPU) | 6 s (GPU) |
+| First text of the first reply | 5 to 14 s | 1 to 1.5 s |
+| First text of later replies | 1 to 2.6 s | 0.2 to 0.5 s |
+| Memory of the whole app (debug build) | 2.0 GB | not measured |
+| App without fakes: download, network off, typed conversation | yes | not tested |
+
+The last prompt change and the dropping of copies were run only on Android afterwards. Times on a Mac say little about a phone. Qwen2.5 1.5B and Gemma 4 E2B have not been run.
+
+### Owner must test on real devices
+
+1. A complete scene by voice, on speaker and on headphones: does Tiya ever answer her own voice?
+2. Time from the end of speaking to the first word, above all for the first reply.
+3. Whether a 4 GB phone survives Qwen3 0.6B (2 GB in use here). If the app is closed by the system, raise `minRamGB` to 6.
+4. Qwen2.5 1.5B on a 6 GB phone and Gemma 4 on an 8 GB phone. Both should talk much better than the 0.6B model.
+5. On an iPhone: the silent switch, and the volume of the voice after the mic was used.

@@ -52,9 +52,13 @@ class _ConversationState extends ConsumerState<_Conversation> {
   @override
   void initState() {
     super.initState();
+    final reply = ref.read(replyEngineProvider);
+    if (ref.read(replyModelProvider) case final model?) {
+      reply.load(model).ignore(); // The session reports it.
+    }
     _session = VoiceSession(
       speech: ref.read(speechEngineProvider),
-      reply: ref.read(replyEngineProvider),
+      reply: reply,
       output: ref.read(speechOutputProvider),
       system: widget.scene.systemPrompt,
       opening: widget.scene.opening,
@@ -113,7 +117,10 @@ class _ConversationState extends ConsumerState<_Conversation> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final captions = ref.watch(settingsProvider.select((s) => s.captions));
+    // Without a voice the captions are the only way to follow.
+    final mute = ref.watch(voicesProvider).value?.isEmpty ?? false;
+    final captions =
+        mute || ref.watch(settingsProvider.select((s) => s.captions));
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.scene.title(l10n.localeName)),
@@ -123,9 +130,11 @@ class _ConversationState extends ConsumerState<_Conversation> {
               captions ? Icons.subtitles : Icons.subtitles_off_outlined,
             ),
             tooltip: captions ? l10n.captionsHide : l10n.captionsShow,
-            onPressed: () => ref
-                .read(settingsProvider.notifier)
-                .update((s) => s.copyWith(captions: !captions)),
+            onPressed: mute
+                ? null
+                : () => ref
+                      .read(settingsProvider.notifier)
+                      .update((s) => s.copyWith(captions: !captions)),
           ),
           TextButton(onPressed: _end, child: Text(l10n.end)),
         ],
@@ -212,6 +221,8 @@ class _ConversationState extends ConsumerState<_Conversation> {
       VoiceSessionState.thinking => l10n.stateThinking,
       VoiceSessionState.speaking when _session.finished => l10n.sceneFinished,
       VoiceSessionState.speaking => l10n.stateSpeaking,
+      VoiceSessionState.error when _session.replyUnavailable =>
+        l10n.replyUnavailable,
       VoiceSessionState.error => l10n.stateError,
     };
     return Padding(

@@ -56,9 +56,16 @@ class VoiceSession extends ChangeNotifier {
   bool get micDenied => _micDenied;
   bool _micDenied = false;
 
+  /// The last error was that the reply model could not be started.
+  bool get replyUnavailable => _replyUnavailable;
+  bool _replyUnavailable = false;
+
   /// The character has said goodbye; no more input is taken.
   bool get finished => _finished;
   bool _finished = false;
+
+  /// Sentences of both sides, to catch a small model that copies them.
+  final _said = <String>{};
 
   /// Each new action takes a new number; older async work sees it and stops.
   int _run = 0;
@@ -66,10 +73,15 @@ class VoiceSession extends ChangeNotifier {
 
   Future<void> start() => _guard(++_run, (run) async {
     _turns.add(ChatTurn(Speaker.character, opening));
+    _isCopy(opening);
     _set(VoiceSessionState.speaking);
-    await reply.startChat(system: system, temperature: 0.7);
-    if (run != _run) return;
+    // The model may take seconds to load; the opening fills that time.
+    final ready = reply.startChat(system: system, temperature: 0.7);
+    ready.ignore(); // When the user moves on, `send` reports it.
     await output.speak(opening);
+    if (run != _run) return;
+    _set(VoiceSessionState.thinking);
+    await ready;
   });
 
   Future<void> tapMic() async {
@@ -149,6 +161,7 @@ class VoiceSession extends ChangeNotifier {
     _heardNothing = false;
     _micDenied = false;
     _turns.add(turn);
+    _isCopy(turn.text);
     _set(VoiceSessionState.thinking);
 
     final last = userTurns >= maxTurns;
@@ -156,7 +169,7 @@ class VoiceSession extends ChangeNotifier {
         ? Stream.value(closing)
         : splitSentences(reply.send(turn.text));
     var spoken = '';
-    await for (final sentence in sentences) {
+    await for (final sentence in _withoutCopies(sentences)) {
       if (run != _run) return;
       if (spoken.isEmpty) {
         _turns.add(ChatTurn(Speaker.character, spoken = sentence));
@@ -171,6 +184,35 @@ class VoiceSession extends ChangeNotifier {
     if (spoken.isEmpty) throw StateError('empty reply');
   }
 
+  /// Drops sentences that somebody already said, unless nothing else comes.
+  Stream<String> _withoutCopies(Stream<String> sentences) async* {
+    String? copy;
+    var any = false;
+    await for (final sentence in sentences) {
+      if (_isCopy(sentence)) {
+        copy = sentence;
+      } else {
+        any = true;
+        yield sentence;
+      }
+    }
+    if (!any && copy != null) yield copy;
+  }
+
+  /// Whether all of [text] was said before; remembers it. Short sentences
+  /// such as "That is great!" may come again.
+  bool _isCopy(String text) {
+    var copy = true;
+    for (final sentence in text.split(RegExp(r'(?<=[.!?])\s+'))) {
+      final words = sentence
+          .toLowerCase()
+          .replaceAll(RegExp("[^a-z0-9' ]"), '')
+          .trim();
+      if (_said.add(words) || words.split(' ').length < 4) copy = false;
+    }
+    return copy;
+  }
+
   Future<void> _guard(
     int run,
     Future<void> Function(int run) action, {
@@ -182,7 +224,9 @@ class VoiceSession extends ChangeNotifier {
     } on Object catch (e) {
       // The type only: messages could contain conversation text.
       debugPrint('VoiceSession: ${e.runtimeType}');
-      if (run == _run) _set(VoiceSessionState.error);
+      if (run != _run) return;
+      _replyUnavailable = e is ReplyLoadFailed;
+      _set(VoiceSessionState.error);
     }
   }
 

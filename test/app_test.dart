@@ -14,6 +14,7 @@ class _BrokenReply extends FakeReplyEngine {
 
 final _fakes = [
   speechEngineProvider.overrideWith((_) => FakeSpeechEngine()),
+  speechOutputProvider.overrideWith((_) => FakeSpeechOutput()),
   deviceInfoProvider.overrideWith(
     (_) async => (ramGB: 6, freeBytes: 42000000000),
   ),
@@ -41,7 +42,7 @@ void main() {
           modelManagerProvider.overrideWith(
             (_) => FakeModelManager(installed: installed),
           ),
-          if (reply != null) replyEngineProvider.overrideWithValue(reply),
+          replyEngineProvider.overrideWithValue(reply ?? FakeReplyEngine()),
         ],
         child: const TiyaApp(),
       ),
