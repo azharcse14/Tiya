@@ -1,0 +1,111 @@
+# Decisions
+
+Checked on 2027-01-01 against package source, native headers and the Hugging Face API. "Measured" means it was run here; everything else was read from source or docs.
+
+## VERIFY results
+
+### 1. LLM packages and Flutter version (spec §1)
+
+| Package | Version | Needs |
+|---|---|---|
+| `flutter_edge_ai` | 2.9.6 | Flutter ≥ 3.47, Dart ≥ 3.13 |
+| `flutter_edge_ai_litertlm` | 1.25.2 | Flutter ≥ 3.47, Dart ≥ 3.12, core ≥ 2.9.4 < 2.10 |
+
+- The project uses Flutter 3.50.2 / Dart 3.14.2. Both packages are MIT. Upgrade them together.
+- `flutter_gemma` is marked discontinued on pub.dev, replaced by `flutter_edge_ai`.
+- Android: minSdk 30, arm64-v8a only. iOS: 15.0+, so our 16.0 is fine. The iOS Simulator is CPU only.
+
+### 2. TinyASR plugin (spec §1): rejected, use the fallback
+
+`govindtank/tinyasr_flutter` at `82df8aa`: the license file is Apache-2.0, but the plugin is not usable.
+
+- The package is named `tinyasr_offline`; the repository, podspec and plugin classes say `tinyasr_flutter`.
+- `pubspec.yaml` declares an Android plugin class, but the repo has no Android plugin class and no `android/build.gradle`.
+- `tinyasr_session_new` is called with 6 arguments. The current C API takes 7 (`clock` is missing), so the arguments would be misread.
+- It has no background isolate, and no prebuilt libraries.
+
+`vahid75hj/tinyasr_flutter` (the `tinyasr_flutter` on pub.dev) is GPL-3.0 and stays excluded.
+
+**Decision:** own FFI binding over `dkaraush/tinyasr` (Apache-2.0), pinned to `5641b0c8341c8bad7f7685d39091092632e2b9a3`, API version 10. Built in M3.
+
+Measured, to make sure the fallback works:
+
+- `--features c-api` builds for `aarch64-linux-android` (1.3 MB `.so`, 16 KB page aligned with NDK 28.2) and `aarch64-apple-ios` (static library). The crate has no dependencies.
+- On macOS, a live `en` session returned partials and committed words with start and end times, with a correct transcript of one synthetic clip (5.7 s of audio in 1.1 s).
+
+API facts for M3:
+
+- Input is mono float32 in [-1, 1] at 16 kHz, so PCM16 samples are divided by 32768.
+- `push` / `finish` return JSON events: `commit` (final words), `partial`, `eou` (end-of-turn probability) and, only with the optional paragraph model, `replace`.
+- Returned strings are valid only until the next call on that object, so copy them at once. Objects are not thread-safe: keep each one on a single isolate.
+
+### 3. LLM call shape (spec §3)
+
+The sample in the spec matches 2.9.6. Additions:
+
+- `openChat` takes `systemInstruction`, `temperature`, `topK`, `topP`, `maxOutputTokens`, `enableThinking` (default `false`) and `responseFormat`.
+- Send with `chat.addQueryChunk(Message.text(text: ..., isUser: true))`, then read `chat.generateChatResponseAsync()`. It yields `TextResponse`, `ThinkingResponse` and function-call types; use only `TextResponse`.
+- Cancel with `chat.stopGeneration()`. `chat.contextTokens()` gives the context use, or null.
+- `createChat` / `createSession` are deprecated; do not use them.
+- Model types: `ModelType.qwen3` (Qwen3-0.6B), `ModelType.qwen` (Qwen2.5), `ModelType.gemma4`.
+- Qwen3 thinking: with `enableThinking: false` the package appends ` /no_think` itself. Still strip `<think>` as the spec says.
+- `ResponseFormat.jsonSchema` may enforce the feedback JSON (§6.2). Check `model.refusalFor(format)` on each model in M5 before relying on it.
+
+### 4. Model files (spec §4)
+
+None of these needs a login (`gated: false`, anonymous requests return 200). All are Apache-2.0 on Hugging Face.
+
+| id | File | Commit | Bytes | SHA-256 |
+|---|---|---|---|---|
+| asr-en | `models/en-ru-uk.tzf.gz` | `688bb321efd4609a4ff1378647faba0a6ce4e48e` | 33400935 | `5215d4e6c90b9c119f1267862d83833ba5b6ea9c28c5df4ebefe4265e26f2f53` |
+| vad | `models/silero_vad.onnx.gz` | `688bb321efd4609a4ff1378647faba0a6ce4e48e` | 1936861 | `4f4fd094f7d05a852d037c5c190c91fd2c0b87047f4f788da63ad7322e7fbc13` |
+| llm-light | `Qwen3-0.6B.litertlm` | `8d42ab5f1db14cad987fac57aeb17d070f9e180d` | 613722264 | `c5f39b4191926786c3e6668b62af4d6eb15248dfc7a5348252a9b406f33f2108` |
+| llm-mid | `Qwen2.5-1.5B-Instruct_multi-prefill-seq_q8_ekv4096.litertlm` | `60257f9f1d00ca1f24cc5ce3b829b4139be1ca2b` | 1597922856 | `c4a9b7289365ab80fe599b844b77ad253eb3c53fb0e5d963d699146a6f01255e` |
+| llm-best | `gemma-4-E2B-it.litertlm` | `b3ca0d2f076785a8f4b2219ddbd2bdb99954eae1` | 2588147712 | `181938105e0eefd105961417e8da75903eacda102c4fce9ce90f50b97139a63c` |
+
+- **asr-en:** four packs contain English. TinyASR's own `models.json` assigns `en` to `en-ru-uk`, so that one is used. It unpacks to 38257705 bytes. ASR and VAD downloads were hash-checked here.
+- **llm-best:** pinned to the commit in the `flutter_edge_ai_litertlm` 1.25.2 catalog. The repo's `main` now has a different 2481831936-byte file that the package does not list.
+- **llm-light RAM risk:** the model card reports about 2.7 GB peak memory on CPU for this file, so the 4 GB minimum may be too low. `Qwen3-0.6B_dynamic_wi4b32_afp32.litertlm` is a 343 MB alternative. Decide in M4 on a real 4 GB phone.
+
+### 5. Package installer (spec §4, download behaviour)
+
+| Question | Answer |
+|---|---|
+| Checks hashes? | No. It checks size only; its source says SHA-256 is "carried but not yet checked". |
+| Resumes? | Yes, by HTTP range, while the server's ETag is unchanged. |
+| Survives app kill? | By design: it runs on `background_downloader` and re-attaches to a running task. Not tested here. |
+| Wi-Fi only? | No. `requiresWiFi: false` is hard-coded. |
+
+**Decision:** it fails on hashes and Wi-Fi only, so ModelManager downloads every model (ASR, VAD and LLM) through one path: resume, SHA-256, gunzip where needed, atomic rename. LLM files are then registered with `fromFile`. The package never deletes a `fromFile` model, so ModelManager must. Built in M2.
+
+Hugging Face answers a range request with 206 (measured), so resume is possible.
+
+## Deviations from the spec
+
+1. `ReplyEngine.startChat` has nullable `temperature`, `topK` and `topP`. The spec's non-null optional parameters do not compile without defaults, and null lets each model use its own sampling.
+2. iOS also has the `extended-virtual-addressing` entitlement, which the LLM package asks for with large models.
+3. The Android manifest declares the `TTS_SERVICE` query, which `flutter_tts` needs on Android 11+.
+4. The previous contents of this repository (an animated-path demo and its web and desktop folders) were removed. They remain in git history.
+5. `assets/models.json`, `tools/gen_manifest.dart` and `assets/scenes.json` are not in M0. They arrive with the milestones that read them (M1 and M2).
+
+## Owner must test on real devices
+
+M0 acceptance is builds only. Coming up:
+
+- Before the first iPhone install: signing with the two memory entitlements needs them enabled for `com.tiya.app` in the Apple developer account.
+- M2: kill the app during a large download, then reopen it. Switch from Wi-Fi to mobile data.
+- M3: recognition of Bangla-accented English, and whether filler words survive (see below).
+- M4: memory use per model, reply speed, and no echo loop on speaker and headphones.
+
+## Open risk: filler count (spec §6.3)
+
+Measured with one synthetic clip: of "Um, I worked, uh, in a bank, you know, and, um, it was like, uh, very good", both "um" were dropped and both "uh" came back as "ah". The filler count will therefore be too low. M5 should count "ah" as "uh" and present the number as approximate, after a check with real voices.
+
+The same output had stray punctuation (`«`, `»`, `…`), so strip punctuation before matching words.
+
+## M0 check results
+
+- `flutter analyze` is clean and the boot test passes.
+- Android debug APK builds: `com.tiya.app`, minSdk 30, arm64-v8a only. Not launched on a device or emulator.
+- iOS debug builds for device (unsigned) and simulator. The first simulator build was launched and shows the placeholder screen.
+- Warnings to watch on Flutter upgrades: `flutter_tts` has no Swift Package Manager support, which is why a Podfile exists. Plugins that still apply the Kotlin Gradle plugin: flutter_tts.
