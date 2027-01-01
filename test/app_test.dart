@@ -1,8 +1,11 @@
+import 'package:drift/drift.dart' show DatabaseConnection;
+import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tiya/app/app.dart';
+import 'package:tiya/app/database.dart';
 import 'package:tiya/app/providers.dart';
 import 'package:voice_core/fakes/fakes.dart';
 import 'package:voice_core/voice_core.dart';
@@ -12,8 +15,38 @@ class _BrokenReply extends FakeReplyEngine {
   Stream<String> send(String userText) => Stream.error(StateError('x'));
 }
 
+/// Works until [fixed], then answers.
+class _BrokenReview extends FakeReplyEngine {
+  bool fixed = false;
+  bool _review = false;
+  @override
+  Future<void> startChat({
+    required String system,
+    double? temperature,
+    int? topK,
+    double? topP,
+    Map<String, Object?>? jsonSchema,
+  }) {
+    _review = jsonSchema != null;
+    return super.startChat(system: system, jsonSchema: jsonSchema);
+  }
+
+  @override
+  Stream<String> send(String userText) =>
+      _review && !fixed ? Stream.error(StateError('x')) : super.send(userText);
+}
+
 final _fakes = [
-  speechEngineProvider.overrideWith((_) => FakeSpeechEngine()),
+  databaseProvider.overrideWith((ref) {
+    final db = AppDatabase(
+      DatabaseConnection(
+        NativeDatabase.memory(),
+        closeStreamsSynchronously: true,
+      ),
+    );
+    ref.onDispose(db.close);
+    return db;
+  }),
   speechOutputProvider.overrideWith((_) => FakeSpeechOutput()),
   deviceInfoProvider.overrideWith(
     (_) async => (ramGB: 6, freeBytes: 42000000000),
@@ -36,8 +69,8 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          ..._fakes.skip(speech == null ? 0 : 1),
-          if (speech != null) speechEngineProvider.overrideWithValue(speech),
+          ..._fakes,
+          speechEngineProvider.overrideWithValue(speech ?? FakeSpeechEngine()),
           startsSetUpProvider.overrideWithValue(true),
           modelManagerProvider.overrideWith(
             (_) => FakeModelManager(installed: installed),
@@ -95,16 +128,85 @@ void main() {
     }
     await waitFor(tester, find.text('ফিডব্যাক দেখুন'));
     await tester.tap(find.text('ফিডব্যাক দেখুন'));
-    await tester.pumpAndSettle();
-    expect(find.text('AI-এর পরামর্শ, ভুল হতে পারে'), findsOneWidget);
+    await waitFor(tester, find.text('AI-এর পরামর্শ, ভুল হতে পারে'));
+    expect(find.text('২৪০'), findsOneWidget); // 250 ms per word.
+    expect(find.text('২/৩'), findsOneWidget);
 
+    for (var i = 0; i < 100; i++) {
+      await tester.pump(const Duration(seconds: 1)); // All 8 sentences.
+    }
+    expect(find.textContaining('টিয়া আপনার বাক্যগুলো দেখছে'), findsNothing);
     await tester.scrollUntilVisible(
       find.byTooltip('ফ্রেজবুকে রাখুন').first,
       100,
     );
     await tester.tap(find.byTooltip('ফ্রেজবুকে রাখুন').first);
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(find.byTooltip('ফ্রেজবুক থেকে সরান'), findsOneWidget);
+
+    // Progress shows it, until the data is deleted.
+    await tester.scrollUntilVisible(find.text('অন্য দৃশ্য বেছে নিন'), 100);
+    await tester.tap(find.text('অন্য দৃশ্য বেছে নিন'));
+    await tester.pumpAndSettle();
+    const corrected = 'We finished the project before the deadline.';
+    await tester.tap(find.byTooltip('অগ্রগতি'));
+    await tester.pumpAndSettle();
+    expect(find.text('২৪০'), findsOneWidget);
+    expect(find.text('১'), findsOneWidget); // Streak.
+    expect(find.text(corrected), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('সেটিংস'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('আমার তথ্য মুছুন'), 200);
+    await tester.ensureVisible(find.text('আমার তথ্য মুছুন'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('আমার তথ্য মুছুন'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('মুছুন').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('অগ্রগতি'));
+    await tester.pumpAndSettle();
+    expect(find.text('০'), findsOneWidget);
+    expect(find.text(corrected), findsNothing);
+  });
+
+  /// One spoken turn, then the feedback screen.
+  Future<void> openFeedback(WidgetTester tester) async {
+    await openScene(tester);
+    await waitFor(tester, find.text(_idle));
+    await tester.tap(find.byTooltip(_mic));
+    await waitFor(tester, find.textContaining('শুনছি'));
+    await waitFor(tester, find.text(_idle));
+    await tester.tap(find.text('শেষ করুন'));
+    await waitFor(tester, find.text('AI-এর পরামর্শ, ভুল হতে পারে'));
+    await tester.pump(const Duration(seconds: 1)); // The old screen leaves.
+  }
+
+  testWidgets('a failed review can be retried', (tester) async {
+    final reply = _BrokenReview();
+    await openApp(tester, reply: reply);
+    await openFeedback(tester);
+    await waitFor(tester, find.text('বাক্যগুলো দেখা যায়নি'));
+    reply.fixed = true;
+    await tester.scrollUntilVisible(find.text('আবার চেষ্টা করুন'), 100);
+    await tester.tap(find.text('আবার চেষ্টা করুন'));
+    await waitFor(tester, find.text('এবার কোনো পরামর্শ নেই'));
+  });
+
+  testWidgets('practising again during the review starts a clean scene', (
+    tester,
+  ) async {
+    await openApp(tester);
+    await openFeedback(tester);
+    await tester.scrollUntilVisible(find.text('আবার অনুশীলন করুন'), 100);
+    await tester.tap(find.text('আবার অনুশীলন করুন'));
+    await tester.pump(const Duration(seconds: 1));
+    await waitFor(tester, find.text(_idle));
+    await tester.tap(find.byTooltip(_mic));
+    await waitFor(tester, find.textContaining('What did you enjoy'));
   });
 
   testWidgets('leaving mid-speech is clean', (tester) async {
@@ -160,6 +262,7 @@ void main() {
       ProviderScope(
         overrides: [
           ..._fakes,
+          speechEngineProvider.overrideWithValue(FakeSpeechEngine()),
           modelManagerProvider.overrideWith((_) => FakeModelManager()),
         ],
         child: const TiyaApp(),

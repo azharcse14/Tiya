@@ -27,7 +27,8 @@ GoRouter createRouter({required String initialLocation}) => GoRouter(
         ),
         GoRoute(
           path: 'feedback/:id',
-          builder: (_, s) => FeedbackScreen(sceneId: s.pathParameters['id']!),
+          builder: (_, s) =>
+              FeedbackScreen(sessionId: int.parse(s.pathParameters['id']!)),
         ),
         GoRoute(path: 'progress', builder: (_, _) => const ProgressScreen()),
         GoRoute(path: 'settings', builder: (_, _) => const SettingsScreen()),

@@ -238,7 +238,8 @@ class VoiceSession extends ChangeNotifier {
 
   @override
   void dispose() {
-    interrupt();
+    // When idle, the reply engine may already work for the next screen.
+    if (_state != VoiceSessionState.idle) interrupt();
     _disposed = true;
     super.dispose();
   }

@@ -121,7 +121,7 @@
   "importModel": "Import a model file",
   "language": "App language",
   "deleteData": "Delete my data",
-  "deleteDataBody": "This removes your saved sentences. It cannot be undone.",
+  "deleteDataBody": "This removes your conversations, progress, saved sentences and settings. Models stay. It cannot be undone.",
   "dataDeleted": "Your data was deleted",
   "failNoSpace": "Not enough free space",
   "failNetwork": "Could not download. Check the internet and try again",
@@ -167,5 +167,10 @@
     }
   },
   "noVoice": "This phone has no English voice, so only text is shown. You can add an English voice in the phone settings.",
-  "replyUnavailable": "The model could not start. Try a smaller model from Settings"
+  "replyUnavailable": "The model could not start. Try a smaller model from Settings",
+  "phrasesUsed": "Useful phrases used",
+  "reviewing": "Tiya is checking your sentences",
+  "reviewFailed": "Could not check your sentences",
+  "noCorrections": "No suggestions this time",
+  "wpmEmpty": "Your speaking speed will appear here after a scene."
 }

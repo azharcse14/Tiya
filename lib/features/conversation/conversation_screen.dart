@@ -1,12 +1,15 @@
 import 'dart:async';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:voice_core/voice_core.dart';
 
+import '../../app/database.dart';
 import '../../app/providers.dart';
 import '../../l10n/app_localizations.dart';
+import '../feedback/metrics.dart';
 import '../scenes/scene.dart';
 import 'parrot.dart';
 
@@ -47,7 +50,9 @@ class _ConversationState extends ConsumerState<_Conversation> {
   late final VoiceSession _session;
   late final AppLifecycleListener _lifecycle;
   final _input = TextEditingController();
+  final _startedAt = DateTime.now();
   bool _typing = false;
+  bool _ending = false;
 
   @override
   void initState() {
@@ -77,9 +82,34 @@ class _ConversationState extends ConsumerState<_Conversation> {
     super.dispose();
   }
 
-  void _end() => _session.userTurns == 0
-      ? context.pop()
-      : context.pushReplacement('/feedback/${widget.scene.id}');
+  Future<void> _end() async {
+    if (_ending) return;
+    _ending = true;
+    try {
+      // Feedback needs the model, so the session must be done with it.
+      await _session.interrupt();
+      if (!mounted) return;
+      if (_session.userTurns == 0) return context.pop();
+      final metrics = measure(_session.turns);
+      final id = await ref
+          .read(databaseProvider)
+          .addSession(
+            SessionsCompanion.insert(
+              sceneId: widget.scene.id,
+              startedAt: _startedAt,
+              endedAt: DateTime.now(),
+              wpm: Value(metrics.wpm),
+              pauses: metrics.pauses,
+              fillers: metrics.fillers,
+              distinctWords: metrics.distinctWords,
+            ),
+            _session.turns,
+          );
+      if (mounted) context.pushReplacement('/feedback/$id');
+    } finally {
+      _ending = false;
+    }
+  }
 
   void _send() {
     unawaited(_session.sendText(_input.text));

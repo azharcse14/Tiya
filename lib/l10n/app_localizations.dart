@@ -488,7 +488,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteDataBody.
   ///
   /// In en, this message translates to:
-  /// **'This removes your saved sentences. It cannot be undone.'**
+  /// **'This removes your conversations, progress, saved sentences and settings. Models stay. It cannot be undone.'**
   String get deleteDataBody;
 
   /// No description provided for @dataDeleted.
@@ -622,6 +622,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The model could not start. Try a smaller model from Settings'**
   String get replyUnavailable;
+
+  /// No description provided for @phrasesUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Useful phrases used'**
+  String get phrasesUsed;
+
+  /// No description provided for @reviewing.
+  ///
+  /// In en, this message translates to:
+  /// **'Tiya is checking your sentences'**
+  String get reviewing;
+
+  /// No description provided for @reviewFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not check your sentences'**
+  String get reviewFailed;
+
+  /// No description provided for @noCorrections.
+  ///
+  /// In en, this message translates to:
+  /// **'No suggestions this time'**
+  String get noCorrections;
+
+  /// No description provided for @wpmEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Your speaking speed will appear here after a scene.'**
+  String get wpmEmpty;
 }
 
 class _AppLocalizationsDelegate

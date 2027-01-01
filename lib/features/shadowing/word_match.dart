@@ -10,7 +10,8 @@ const _endings = {
   "'s": ' is',
 };
 
-List<String> _plain(String text) {
+/// Lower-case words without punctuation, contractions written out.
+List<String> plainWords(String text) {
   var out = text.toLowerCase().replaceAll('’', "'");
   out = out.replaceAll("can't", 'can not').replaceAll("won't", 'will not');
   _endings.forEach((short, long) => out = out.replaceAll(short, long));
@@ -27,9 +28,9 @@ List<bool> matchWords(String sentence, String heard) {
   final shown = sentence.split(' ');
   final expected = [
     for (final (i, word) in shown.indexed)
-      for (final part in _plain(word)) (i, part),
+      for (final part in plainWords(word)) (i, part),
   ];
-  final said = _plain(heard);
+  final said = plainWords(heard);
   // Longest common subsequence of the two word lists.
   final best = [
     for (var i = 0; i <= expected.length; i++) List.filled(said.length + 1, 0),

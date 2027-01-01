@@ -1,18 +1,6 @@
 # To do
 
-Done: M0 to M4. Left: M5 and M6. Details of each milestone are in [SPEC.md](SPEC.md) §10.
-
-## M5: feedback, metrics, progress
-
-Accept when the test table in the spec (§9) passes.
-
-- [ ] Corrections by the LLM in a separate chat, as JSON, at most 8 sentences (§6.2)
-- [ ] Check on each model whether `ResponseFormat.jsonSchema` works before relying on it
-- [ ] Metrics in Dart: words per minute, long pauses, fillers, distinct words, useful phrases used (§6.3)
-- [ ] Filler count: "um" is dropped and "uh" comes back as "ah", so count "ah" and call the number approximate
-- [ ] Database (Drift, §7): sessions, phrasebook, settings; no audio
-- [ ] Real streak, WPM chart and phrasebook instead of sample data
-- [ ] "Delete my data" removes everything in the database
+Done: M0 to M5. Left: M6. Details of each milestone are in [SPEC.md](SPEC.md) §10.
 
 ## M6: accessibility, errors, release
 
@@ -20,6 +8,7 @@ Accept when the full offline flow works on one Android phone and one iPhone.
 
 - [ ] Screen readers, large text, reduced motion, contrast in dark mode
 - [ ] Calls and unplugged headphones while Tiya speaks (`audio_session`, otherwise remove that dependency)
+- [ ] Decide: should conversations stay out of the phone's cloud backup? They are in it now, for the sake of progress
 - [ ] Release builds for both platforms; check that they log no conversation text
 - [ ] Android release signing key (release builds use the debug key now)
 - [ ] `flutter_tts` has no Swift Package Manager support; check before a Flutter upgrade
@@ -33,7 +22,9 @@ Both phones:
 
 - [ ] Shadowing in flight mode: is the text live and correct with a Bangla accent?
 - [ ] Is the turn cut off while you think? Then raise the constants in `TurnTracker`
-- [ ] Do "um" and "uh" appear in the heard text?
+- [ ] Do "um" and "uh" appear in the heard text, and is the filler count about right?
+- [ ] Are the corrections useful for your own mistakes? How long do 8 sentences take?
+- [ ] Are words per minute and long pauses believable?
 - [ ] A complete scene by voice, on speaker and on headphones: does Tiya ever answer her own voice?
 - [ ] Time from the end of speaking to the first word, above all for the first reply
 - [ ] A phone call, and unplugging headphones, while listening
@@ -55,6 +46,7 @@ Larger models, not run so far:
 
 - [ ] Qwen2.5 1.5B on a phone with 6 GB
 - [ ] Gemma 4 E2B on a phone with 8 GB
+- [ ] Their corrections (`correction_test.dart`); is JSON enforced, and could they give good reasons?
 
 ## Limits
 

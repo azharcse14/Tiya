@@ -223,7 +223,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteDataBody =>
-      'This removes your saved sentences. It cannot be undone.';
+      'This removes your conversations, progress, saved sentences and settings. Models stay. It cannot be undone.';
 
   @override
   String get dataDeleted => 'Your data was deleted';
@@ -303,4 +303,19 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get replyUnavailable =>
       'The model could not start. Try a smaller model from Settings';
+
+  @override
+  String get phrasesUsed => 'Useful phrases used';
+
+  @override
+  String get reviewing => 'Tiya is checking your sentences';
+
+  @override
+  String get reviewFailed => 'Could not check your sentences';
+
+  @override
+  String get noCorrections => 'No suggestions this time';
+
+  @override
+  String get wpmEmpty => 'Your speaking speed will appear here after a scene.';
 }

@@ -11,7 +11,7 @@ class _Log {
 }
 
 class _LoggingSpeech extends FakeSpeechEngine {
-  _LoggingSpeech(this.log, {super.lines}) : super(wordGap: _fast);
+  _LoggingSpeech(this.log, {super.lines, super.wordGap = _fast});
   final _Log log;
   @override
   Stream<SpeechEvent> listen() {
@@ -42,6 +42,7 @@ class _Unloadable extends FakeReplyEngine {
     double? temperature,
     int? topK,
     double? topP,
+    Map<String, Object?>? jsonSchema,
   }) => Future.error(const ReplyLoadFailed());
   @override
   Stream<String> send(String userText) => Stream.error(const ReplyLoadFailed());
@@ -89,6 +90,7 @@ void main() {
 
   test('mic tap while speaking stops TTS, then listens', () async {
     final session = make(
+      speech: _LoggingSpeech(log, wordGap: const Duration(seconds: 9)),
       output: _LoggingOutput(log, perCharacter: const Duration(seconds: 9)),
     );
     unawaited(session.start());

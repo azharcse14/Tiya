@@ -80,19 +80,29 @@ class LiteRtReplyEngine implements ReplyEngine {
     double? temperature,
     int? topK,
     double? topP,
+    Map<String, Object?>? jsonSchema,
   }) async {
-    final old = _chat;
+    final (old, turn) = (_chat, _turn);
     _chat = null;
+    final format = jsonSchema == null
+        ? null
+        : ResponseFormat.jsonSchema(jsonSchema);
     _openChat = () async {
+      await turn?.future;
       await _close(old);
       final model = await _loaded();
+      final refusal = format == null ? null : model.refusalFor(format);
+      if (kDebugMode && format != null) {
+        debugPrint('LiteRtReplyEngine: JSON enforced: ${refusal == null}');
+      }
       // The package drops the oldest turns when the context is full.
       return model.openChat(
         systemInstruction: system,
         temperature: temperature,
         topK: topK,
         topP: topP,
-        maxOutputTokens: 160,
+        maxOutputTokens: format == null ? 160 : 320,
+        responseFormat: refusal == null ? format : null,
       );
     };
     await _opened();
@@ -124,6 +134,10 @@ class LiteRtReplyEngine implements ReplyEngine {
         first ??= time.elapsedMilliseconds;
         yield part.token;
       }
+    } on IncompleteStructuredOutputException {
+      // Cut off. The caller checks the JSON.
+    } on NonConformingStructuredOutputException {
+      // The same.
     } finally {
       _turn = null;
       turn.complete();

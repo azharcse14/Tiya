@@ -51,7 +51,7 @@ The sample in the spec matches 2.9.6. Additions:
 - `createChat` / `createSession` are deprecated; do not use them.
 - Model types: `ModelType.qwen3` (Qwen3-0.6B), `ModelType.qwen` (Qwen2.5), `ModelType.gemma4`.
 - Qwen3 thinking: with `enableThinking: false` the package appends ` /no_think` itself. Still strip `<think>` as the spec says.
-- `ResponseFormat.jsonSchema` may enforce the feedback JSON (§6.2). Check `model.refusalFor(format)` on each model in M5 before relying on it.
+- `ResponseFormat.jsonSchema` may enforce the feedback JSON (§6.2). Used in M5, after `model.refusalFor(format)`.
 
 ### 4. Model files (spec §4)
 
@@ -92,7 +92,7 @@ Hugging Face answers a range request with 206 (measured), so resume is possible.
 
 ## Open risk: filler count (spec §6.3)
 
-Measured with one synthetic clip: of "Um, I worked, uh, in a bank, you know, and, um, it was like, uh, very good", both "um" were dropped and both "uh" came back as "ah". The filler count will therefore be too low. M5 should count "ah" as "uh" and present the number as approximate, after a check with real voices.
+Measured with one synthetic clip: of "Um, I worked, uh, in a bank, you know, and, um, it was like, uh, very good", both "um" were dropped and both "uh" came back as "ah". The filler count will therefore be too low. Since M5 "ah" counts as "uh" and the number is called approximate. It still needs a check with real voices.
 
 The same output had stray punctuation (`«`, `»`, `…`), so strip punctuation before matching words.
 
@@ -106,8 +106,6 @@ The same output had stray punctuation (`«`, `»`, `…`), so strip punctuation 
 ## M1: full UI on fake engines
 
 - `lib/app/providers.dart` is the only place that picks the engines. In M1 they were all fakes from `voice_core/fakes/fakes.dart`; since M4 only the tests use those.
-- Sample data, not real results, until M5: feedback numbers and corrections, streak and the WPM chart.
-- Settings and the phrasebook are kept in memory until the database arrives in M5.
 - Scenes have an extra `titleEn` field, because English is the second UI language.
 - The UI starts in Bangla whatever the phone's language is. The user can change it in Settings.
 - The sentence splitter, reasoning and markdown removal, and the conversation state machine are real code, tested, and stay when the fakes go.
@@ -194,3 +192,36 @@ The emulators run at the speed of the Mac, so the delay says nothing about a pho
 | App without fakes: download, network off, typed conversation | yes | not tested |
 
 The last prompt change and the dropping of copies were run only on Android afterwards. Times on a Mac say little about a phone. Qwen2.5 1.5B and Gemma 4 E2B have not been run.
+
+## M5: feedback, metrics, progress
+
+- **Prompt and answer (deviation from §6.2):** the answer is only `{"corrected": ...}`, without `ok` and `reason`. Measured with Qwen3 0.6B on the iOS simulator:
+  - With the prompt in the spec, `ok` was `true` for all 10 sentences, also where the model had corrected them, and every reason was "under 12 words, simple English", copied from the prompt.
+  - With examples in the prompt, `ok` was still `true` for 7 of 10 wrong sentences. Without that field, 8 of the 10 were shown and corrected.
+  - The reasons were often false ("Taller is a noun", "Since is a verb"). A learner would believe them, so there are none. The app marks the changed words instead.
+  - With the final prompt, 11 of 14 wrong sentences were corrected, one only in part ("I have been working here since two years"), and 8 of 12 right ones left alone. The changes to the other 4 were correct English too, but not needed. One example in the prompt resembles two of the test sentences, so the real rate may be lower.
+  - A larger model may give good reasons. That has not been tried.
+- A sentence counts as correct when the answer has the same words, whatever the punctuation and case.
+- **JSON is enforced** by the package with Qwen3 0.6B on both platforms below. The other models were not tried. If a phone refuses, the app asks without it. The answer is checked in both cases.
+- Every sentence gets a fresh chat, so one answer cannot influence the next. A turn with several sentences is split.
+- The review pauses while the app is hidden and stops when a new scene starts. Leaving the screen ends it; there is no list of old sessions to come back to.
+- Ending a scene with "End" saves it. Going back does not.
+- **Metrics:** typed turns count only for different words and useful phrases. "you know" and "like" count when a comma or a pause of 0.3 s sets them apart.
+- **Streak:** days in the phone's time zone. A streak that ended yesterday still counts, because today is not over. Shadowing does not count.
+- **Database (deviation from §7):** `Turn` has no `createdAt`, because nothing reads it; the order is the id. `Correction` has no `reason`. Settings are one row. Deleted text is overwritten (`secure_delete`).
+- "Delete my data" also resets the settings, with the app language. Models stay.
+- **Backup:** the models are excluded from the phone's own cloud backup; the database with the conversations is not, so that progress survives a new phone.
+
+### Checked by running
+
+`integration_test/scene_test.dart` now goes on to the feedback; `integration_test/correction_test.dart` checks the JSON alone.
+
+| Check | Android emulator | iOS simulator |
+|---|---|---|
+| 8 turns, then feedback to the end | yes | yes |
+| JSON enforced | yes (CPU) | yes |
+| Time to check 8 sentences | 27 s | 13 s |
+| First text of the first reply, for comparison with M4 | 20.6 s, on a freshly created emulator | 1 to 1.5 s |
+| App without fakes: settings are still there after a restart | yes | not tested |
+
+The recordings contain no mistakes, so these runs produced no correction cards. Those were seen only in widget tests, with a fake model.

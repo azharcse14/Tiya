@@ -3,6 +3,7 @@
 library;
 
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import '../voice_core.dart';
@@ -76,10 +77,18 @@ class FakeReplyEngine implements ReplyEngine {
       'Good example. How did you solve the problem?',
       'Thank you for sharing. What would you like to do next?',
     ],
+    this.corrections = const {
+      'We finish the project before the deadline':
+          'We finished the project before the deadline.',
+    },
     this.chunkGap = const Duration(milliseconds: 60),
   });
 
   final List<String> replies;
+
+  /// Answers of a chat with a JSON schema; other sentences are fine.
+  final Map<String, String> corrections;
+  bool _json = false;
   final Duration chunkGap;
   int _next = 0;
   bool _cancelled = false;
@@ -93,12 +102,18 @@ class FakeReplyEngine implements ReplyEngine {
     double? temperature,
     int? topK,
     double? topP,
-  }) async => _next = 0;
+    Map<String, Object?>? jsonSchema,
+  }) async {
+    _next = 0;
+    _json = jsonSchema != null;
+  }
 
   @override
   Stream<String> send(String userText) async* {
     _cancelled = false;
-    final reply = replies[_next++ % replies.length];
+    final reply = _json
+        ? jsonEncode({'corrected': corrections[userText] ?? userText})
+        : replies[_next++ % replies.length];
     await Future<void>.delayed(chunkGap * 12);
     for (final chunk in reply.split(RegExp(r'(?= )'))) {
       if (_cancelled) return;

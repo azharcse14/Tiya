@@ -8,7 +8,6 @@ import 'package:voice_core/voice_core.dart';
 
 import '../../app/providers.dart';
 import '../../l10n/app_localizations.dart';
-import '../feedback/feedback.dart';
 import '../setup/model_tile.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -136,7 +135,9 @@ class SettingsScreen extends ConsumerWidget {
       ),
     );
     if (!(agreed ?? false) || !context.mounted) return;
-    ref.read(phrasebookProvider.notifier).clear();
+    await ref.read(databaseProvider).deleteEverything();
+    if (!context.mounted) return;
+    ref.read(settingsProvider.notifier).reset();
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(l10n.dataDeleted)));
   }

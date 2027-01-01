@@ -1,11 +1,19 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:voice_core/voice_core.dart';
 
+import 'database.dart';
 import 'model_storage.dart';
 
 /// Opened in `main` before the first frame; tests override it with a fake.
 final modelManagerProvider = Provider<ModelManager>(
+  (_) => throw UnimplementedError(),
+);
+
+/// Opened in `main` with the settings; tests use one in memory.
+final databaseProvider = Provider<AppDatabase>(
   (_) => throw UnimplementedError(),
 );
 
@@ -124,6 +132,30 @@ class Settings {
   final String voice;
   final double speed;
 
+  /// The defaults when nothing was saved yet.
+  static Future<Settings> read(AppDatabase db) async {
+    final row = await db.select(db.settingsTable).getSingleOrNull();
+    if (row == null) return const Settings();
+    return Settings(
+      locale: Locale(row.language),
+      captions: row.captions,
+      voice: row.voice,
+      speed: row.speed,
+    );
+  }
+
+  Future<void> write(AppDatabase db) => db
+      .into(db.settingsTable)
+      .insertOnConflictUpdate(
+        SavedSettings(
+          id: 0,
+          language: locale.languageCode,
+          captions: captions,
+          voice: voice,
+          speed: speed,
+        ),
+      );
+
   Settings copyWith({
     Locale? locale,
     bool? captions,
@@ -137,11 +169,20 @@ class Settings {
   );
 }
 
-/// In memory only; saved with the rest of the data in M5.
+/// What was saved; read in `main`, before the first frame.
+final savedSettingsProvider = Provider((_) => const Settings());
+
 class SettingsNotifier extends Notifier<Settings> {
   @override
-  Settings build() => const Settings();
-  void update(Settings Function(Settings) change) => state = change(state);
+  Settings build() => ref.watch(savedSettingsProvider);
+
+  void update(Settings Function(Settings) change) {
+    state = change(state);
+    unawaited(state.write(ref.read(databaseProvider)));
+  }
+
+  /// Back to the defaults, after the database was emptied.
+  void reset() => state = const Settings();
 }
 
 final settingsProvider = NotifierProvider<SettingsNotifier, Settings>(

@@ -223,7 +223,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get deleteDataBody =>
-      'আপনার রাখা বাক্যগুলো মুছে যাবে। এটি ফেরানো যাবে না।';
+      'আপনার কথোপকথন, অগ্রগতি, রাখা বাক্য ও সেটিংস মুছে যাবে। মডেল থাকবে। এটি ফেরানো যাবে না।';
 
   @override
   String get dataDeleted => 'আপনার তথ্য মুছে ফেলা হয়েছে';
@@ -302,4 +302,19 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get replyUnavailable =>
       'মডেলটি চালু করা যায়নি। সেটিংস থেকে ছোট একটি মডেল নিয়ে দেখুন';
+
+  @override
+  String get phrasesUsed => 'কাজের বাক্য ব্যবহার';
+
+  @override
+  String get reviewing => 'টিয়া আপনার বাক্যগুলো দেখছে';
+
+  @override
+  String get reviewFailed => 'বাক্যগুলো দেখা যায়নি';
+
+  @override
+  String get noCorrections => 'এবার কোনো পরামর্শ নেই';
+
+  @override
+  String get wpmEmpty => 'একটি দৃশ্য শেষ করলে আপনার বলার গতি এখানে দেখা যাবে।';
 }

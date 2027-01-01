@@ -1,8 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/database.dart';
+import '../../app/providers.dart';
 import '../../l10n/app_localizations.dart';
-import 'feedback.dart';
+import '../shadowing/word_match.dart';
 
 class CorrectionCard extends ConsumerWidget {
   const CorrectionCard(this.correction, {super.key});
@@ -12,7 +14,7 @@ class CorrectionCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
-    final saved = ref.watch(phrasebookProvider).contains(correction);
+    final saved = correction.saved;
     return Card(
       margin: const EdgeInsets.only(top: 12),
       child: Padding(
@@ -28,9 +30,7 @@ class CorrectionCard extends ConsumerWidget {
                   Text(correction.original),
                   const SizedBox(height: 8),
                   Text(l10n.better, style: text.labelMedium),
-                  Text(correction.corrected, style: text.titleMedium),
-                  const SizedBox(height: 8),
-                  Text(correction.reason, style: text.bodySmall),
+                  Text.rich(_marked(context), style: text.bodyLarge),
                 ],
               ),
             ),
@@ -38,11 +38,29 @@ class CorrectionCard extends ConsumerWidget {
               icon: Icon(saved ? Icons.bookmark : Icons.bookmark_outline),
               tooltip: saved ? l10n.removePhrase : l10n.savePhrase,
               onPressed: () =>
-                  ref.read(phrasebookProvider.notifier).toggle(correction),
+                  ref.read(databaseProvider).setSaved(correction, !saved),
             ),
           ],
         ),
       ),
+    );
+  }
+
+  /// The better sentence, with the words that were not in the original marked.
+  TextSpan _marked(BuildContext context) {
+    final kept = matchWords(correction.corrected, correction.original);
+    final changed = TextStyle(
+      fontWeight: FontWeight.bold,
+      color: Theme.of(context).colorScheme.primary,
+    );
+    return TextSpan(
+      children: [
+        for (final (i, word) in correction.corrected.split(' ').indexed)
+          TextSpan(
+            text: i == 0 ? word : ' $word',
+            style: kept[i] ? null : changed,
+          ),
+      ],
     );
   }
 }

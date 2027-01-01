@@ -7,12 +7,14 @@
 //     --dart-define=LLM=qwen3.litertlm
 import 'dart:io';
 
+import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:tiya/app/app.dart';
+import 'package:tiya/app/database.dart';
 import 'package:tiya/app/providers.dart';
 import 'package:voice_core/fakes/fakes.dart';
 import 'package:voice_core/voice_core.dart';
@@ -100,9 +102,12 @@ void main() {
       language: 'en',
     );
 
+    final database = AppDatabase(NativeDatabase.memory());
+    addTearDown(database.close);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          databaseProvider.overrideWithValue(database),
           modelManagerProvider.overrideWith((_) => _Models(llm)),
           startsSetUpProvider.overrideWithValue(true),
           speechEngineProvider.overrideWithValue(speech),
@@ -133,11 +138,33 @@ void main() {
     await waitFor(find.text('ফিডব্যাক দেখুন'));
     expect(_problems, isEmpty);
 
+    // Feedback: the same model checks what was said.
+    await tester.tap(find.text('ফিডব্যাক দেখুন'));
+    await waitFor(find.textContaining('টিয়া আপনার বাক্যগুলো দেখছে'));
+    final review = Stopwatch()..start();
+    for (
+      var i = 0;
+      i < 900 && find.textContaining('দেখছে').evaluate().isNotEmpty;
+      i++
+    ) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    debugPrint('review: ${review.elapsedMilliseconds} ms');
+    expect(find.textContaining('দেখছে'), findsNothing);
+    expect(find.text('বাক্যগুলো দেখা যায়নি'), findsNothing);
+    final session = await database.select(database.sessions).getSingle();
+    debugPrint('$session');
+    expect(session.wpm, inInclusiveRange(60, 300));
+    for (final c in await database.select(database.corrections).get()) {
+      debugPrint('${c.original} -> ${c.corrected}');
+    }
+
     // Cutting Tiya off: both engines stop at once and work again after it.
     final container = ProviderScope.containerOf(
       tester.element(find.byType(TiyaApp)),
     );
     final reply = container.read(replyEngineProvider);
+    await reply.startChat(system: 'You are a friendly person.');
     final cut = reply.send('Tell me a long story.');
     await for (final _ in cut) {
       await reply.cancel();
