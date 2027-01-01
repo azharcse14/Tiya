@@ -109,3 +109,14 @@ The same output had stray punctuation (`«`, `»`, `…`), so strip punctuation 
 - Android debug APK builds: `com.tiya.app`, minSdk 30, arm64-v8a only. Not launched on a device or emulator.
 - iOS debug builds for device (unsigned) and simulator. The first simulator build was launched and shows the placeholder screen.
 - Warnings to watch on Flutter upgrades: `flutter_tts` has no Swift Package Manager support, which is why a Podfile exists. Plugins that still apply the Kotlin Gradle plugin: flutter_tts.
+
+## M1: full UI on fake engines
+
+- `lib/app/providers.dart` is the only place that picks the engines. Today they are all fakes from `voice_core/fakes/fakes.dart`.
+- Sample data, not real results: device memory and free space, the list of voices, feedback numbers and corrections, streak and the WPM chart.
+- Settings and the phrasebook are kept in memory until the database arrives in M5. Voice and speed have no effect until M4.
+- Model import is shown as "coming soon" until M2. Shadowing mode comes in M3.
+- Scenes have an extra `titleEn` field, because English is the second UI language.
+- The UI starts in Bangla whatever the phone's language is. The user can change it in Settings.
+- The sentence splitter, reasoning and markdown removal, and the conversation state machine are real code, tested, and stay when the fakes go.
+- Checked by running: the main screens on the Android emulator in light and dark mode, and the setup screen on the iOS simulator. Screen readers were not tried by hand (M6).

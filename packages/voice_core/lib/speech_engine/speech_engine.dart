@@ -25,7 +25,13 @@ abstract interface class SpeechEngine {
     required String vadPath,
     required String language,
   });
+
+  /// Turns the mic on. The stream closes when the speaker has finished or
+  /// after [stop].
   Stream<SpeechEvent> listen();
+
+  /// Turns the mic off. [listen] emits what was heard as a last [SpeechFinal],
+  /// then closes. Does nothing when not listening.
   Future<void> stop();
   Future<void> dispose();
 }

@@ -1,0 +1,122 @@
+[
+  {
+    "id": "job_interview",
+    "titleBn": "চাকরির ইন্টারভিউ",
+    "titleEn": "Job interview",
+    "level": "B1",
+    "character": "Sarah, a friendly hiring manager",
+    "goal": "The user introduces themselves and describes one past project.",
+    "opening": "Hi, thanks for coming in. Could you tell me a little about yourself?",
+    "maxTurns": 8,
+    "usefulPhrases": [
+      "I have experience in...",
+      "I was responsible for...",
+      "One project I am proud of is..."
+    ]
+  },
+  {
+    "id": "restaurant",
+    "titleBn": "রেস্টুরেন্টে খাওয়া",
+    "titleEn": "At a restaurant",
+    "level": "A2",
+    "character": "Tom, a cheerful waiter",
+    "goal": "The user orders a meal and a drink and asks about one dish.",
+    "opening": "Good evening, and welcome! Are you ready to order, or do you need a minute?",
+    "maxTurns": 8,
+    "usefulPhrases": [
+      "I would like to have...",
+      "What do you recommend?",
+      "Could we get the bill, please?"
+    ]
+  },
+  {
+    "id": "visa_interview",
+    "titleBn": "ভিসা ইন্টারভিউ",
+    "titleEn": "Visa interview",
+    "level": "B1",
+    "character": "Mr. Harris, a polite visa officer",
+    "goal": "The user explains the purpose, length and funding of a trip.",
+    "opening": "Good morning. What is the purpose of your trip?",
+    "maxTurns": 8,
+    "usefulPhrases": [
+      "The purpose of my visit is...",
+      "I plan to stay for...",
+      "My trip is paid for by..."
+    ]
+  },
+  {
+    "id": "doctor_visit",
+    "titleBn": "ডাক্তারের কাছে",
+    "titleEn": "Doctor visit",
+    "level": "A2",
+    "character": "Dr. Emily, a caring doctor",
+    "goal": "The user describes a health problem and when it started.",
+    "opening": "Hello, please have a seat. What brings you in today?",
+    "maxTurns": 8,
+    "usefulPhrases": [
+      "I have had a headache since...",
+      "It hurts when I...",
+      "How often should I take this?"
+    ]
+  },
+  {
+    "id": "airport",
+    "titleBn": "এয়ারপোর্টে",
+    "titleEn": "At the airport",
+    "level": "A2",
+    "character": "Lisa, a helpful check-in agent",
+    "goal": "The user checks in, drops a bag and asks about the gate.",
+    "opening": "Hello! May I see your passport? Where are you flying today?",
+    "maxTurns": 8,
+    "usefulPhrases": [
+      "I am flying to...",
+      "I would like a window seat.",
+      "Which gate do I go to?"
+    ]
+  },
+  {
+    "id": "shopping",
+    "titleBn": "কেনাকাটা",
+    "titleEn": "Shopping",
+    "level": "A2",
+    "character": "Jack, a friendly shop assistant",
+    "goal": "The user asks for an item, its size and its price.",
+    "opening": "Hi there! Are you looking for anything special today?",
+    "maxTurns": 8,
+    "usefulPhrases": [
+      "I am looking for...",
+      "Do you have this in a smaller size?",
+      "How much is this?"
+    ]
+  },
+  {
+    "id": "client_call",
+    "titleBn": "ক্লায়েন্টের সাথে ফোনে",
+    "titleEn": "Phone call to a client",
+    "level": "B2",
+    "character": "Michael, a busy but polite client",
+    "goal": "The user gives a project update and agrees on a next step.",
+    "opening": "Hello, Michael speaking. How is the project going?",
+    "maxTurns": 8,
+    "usefulPhrases": [
+      "I am calling to update you on...",
+      "We are on track to...",
+      "Could we schedule a meeting for..."
+    ]
+  },
+  {
+    "id": "small_talk",
+    "titleBn": "হালকা আড্ডা",
+    "titleEn": "Small talk",
+    "level": "A2",
+    "character": "Anna, a friendly new neighbour",
+    "goal": "The user chats about their day, hobbies and plans.",
+    "opening": "Hi! I just moved in next door. How is your day going?",
+    "maxTurns": 8,
+    "usefulPhrases": [
+      "It is going well, thanks.",
+      "In my free time, I like to...",
+      "What about you?"
+    ]
+  }
+]
